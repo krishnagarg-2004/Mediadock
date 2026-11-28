@@ -621,9 +621,9 @@ class _NotchPreviewCanvas(QWidget):
         self._is_expanded = is_expanded
         self._appearance = NotchAppearance()
         if is_expanded:
-            self.setFixedSize(290, 108)
+            self.setFixedSize(232, 86)
         else:
-            self.setFixedSize(220, 34)
+            self.setFixedSize(160, 26)
 
     def set_appearance(self, appearance: NotchAppearance) -> None:
         """Update live preview appearance snapshot and repaint."""
@@ -638,9 +638,9 @@ class _NotchPreviewCanvas(QWidget):
         if self._is_expanded:
             rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
             path = QPainterPath()
-            path.addRoundedRect(rect, 22.0, 22.0)
+            path.addRoundedRect(rect, 18.0, 18.0)
             inner_path = QPainterPath()
-            inner_path.addRoundedRect(rect.adjusted(1.0, 1.0, -1.0, -1.0), 21.0, 21.0)
+            inner_path.addRoundedRect(rect.adjusted(1.0, 1.0, -1.0, -1.0), 17.0, 17.0)
             paint_notch_surface(
                 painter,
                 rect,
@@ -652,32 +652,32 @@ class _NotchPreviewCanvas(QWidget):
             )
 
             # Translucent mockup MediaTile + controls inside expanded preview
-            tile_rect = QRectF(12.0, 10.0, rect.width() - 24.0, 68.0)
+            tile_rect = QRectF(10.0, 8.0, rect.width() - 20.0, 54.0)
             tile_path = QPainterPath()
-            tile_path.addRoundedRect(tile_rect, 13.0, 13.0)
+            tile_path.addRoundedRect(tile_rect, 10.0, 10.0)
             tile_bg = QColor(10, 10, 14, 72) if self._appearance.bg_mode in ("gradient", "image") else QColor(255, 255, 255, 12)
             painter.fillPath(tile_path, tile_bg)
             painter.setPen(QColor(255, 255, 255, 30))
             painter.drawPath(tile_path)
 
-            art_rect = QRectF(19.0, 17.0, 52.0, 52.0)
+            art_rect = QRectF(15.0, 13.0, 44.0, 44.0)
             art_path = QPainterPath()
-            art_path.addRoundedRect(art_rect, 8.0, 8.0)
+            art_path.addRoundedRect(art_rect, 6.0, 6.0)
             painter.fillPath(art_path, QColor(255, 255, 255, 24))
             painter.setPen(QColor("#FFFFFF"))
-            painter.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
-            painter.drawText(QRectF(80.0, 18.0, 185.0, 18.0), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, "Midnight City")
+            painter.setFont(QFont("Segoe UI", 8, QFont.Weight.Bold))
+            painter.drawText(QRectF(65.0, 13.0, rect.width() - 72.0, 15.0), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, "Midnight City")
             painter.setPen(QColor(255, 255, 255, 175))
-            painter.setFont(QFont("Segoe UI", 8))
-            painter.drawText(QRectF(80.0, 35.0, 185.0, 16.0), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, "M83 • Expanded Banner Preview")
-            painter.drawText(QRectF(80.0, 51.0, 185.0, 16.0), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, "⏮   ▶   ⏭    🔊 ━━━")
+            painter.setFont(QFont("Segoe UI", 7))
+            painter.drawText(QRectF(65.0, 27.0, rect.width() - 72.0, 13.0), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, "M83 • Expanded Banner Preview")
+            painter.drawText(QRectF(65.0, 40.0, rect.width() - 72.0, 13.0), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, "⏮   ▶   ⏭    🔊 ━━━")
             painter.setPen(QColor(255, 255, 255, 135))
-            painter.drawLine(18, 90, 260, 90)
+            painter.drawLine(14, 72, int(rect.width() - 14), 72)
         else:
             rect = QRectF(self.rect()).adjusted(0.5, 0.0, -0.5, -0.5)
-            path = build_desknotch_path(rect, bottom_radius=14.0, ear_radius=8.0)
+            path = build_desknotch_path(rect, bottom_radius=11.0, ear_radius=6.0)
             inner_path = build_desknotch_path(
-                rect.adjusted(1.0, 0.0, -1.0, -1.0), bottom_radius=13.0, ear_radius=8.0
+                rect.adjusted(1.0, 0.0, -1.0, -1.0), bottom_radius=10.0, ear_radius=6.0
             )
             paint_notch_surface(
                 painter,
@@ -692,9 +692,9 @@ class _NotchPreviewCanvas(QWidget):
             if self._appearance.bg_mode == "solid" and self._appearance.bg_color.lightness() > 165:
                 txt_color = "#111115"
             painter.setPen(QColor(txt_color))
-            painter.setFont(QFont("Segoe UI", 8, QFont.Weight.DemiBold))
+            painter.setFont(QFont("Segoe UI", 7, QFont.Weight.DemiBold))
             painter.drawText(
-                QRectF(16.0, 2.0, rect.width() - 32.0, rect.height() - 4.0),
+                QRectF(10.0, 1.0, rect.width() - 20.0, rect.height() - 2.0),
                 Qt.AlignmentFlag.AlignCenter,
                 "♪  MediaDock — Now Playing   9:41",
             )
@@ -721,7 +721,7 @@ class SettingsDialog(QDialog):
 
         self.setWindowTitle("MediaDock Preferences")
         self.setMinimumSize(780, 560)
-        self.resize(820, 600)
+        self.resize(850, 600)
         self.setSizeGripEnabled(True)
         self.setWindowFlags(
             Qt.WindowType.Dialog
@@ -839,12 +839,16 @@ class SettingsDialog(QDialog):
         scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
         scroll.viewport().setStyleSheet("background: transparent;")
         scroll.viewport().setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        scroll.horizontalScrollBar().setEnabled(False)
+        scroll.horizontalScrollBar().valueChanged.connect(
+            lambda val: scroll.horizontalScrollBar().setValue(0) if val != 0 else None
+        )
 
         container = QWidget()
         container.setStyleSheet("background: transparent;")
         content_layout = QVBoxLayout(container)
-        content_layout.setContentsMargins(2, 4, 12, 12)
-        content_layout.setSpacing(12)
+        content_layout.setContentsMargins(2, 4, 10, 10)
+        content_layout.setSpacing(10)
 
         scroll.setWidget(container)
         page_layout.addWidget(scroll, 1)
@@ -902,19 +906,20 @@ class SettingsDialog(QDialog):
         row_widget = QWidget()
         row_layout = QHBoxLayout(row_widget)
         row_layout.setContentsMargins(0, 2, 0, 2)
-        row_layout.setSpacing(16)
+        row_layout.setSpacing(12)
 
         text_col = QVBoxLayout()
         text_col.setContentsMargins(0, 0, 0, 0)
-        text_col.setSpacing(3)
+        text_col.setSpacing(2)
 
         lbl_title = QLabel(title, row_widget)
-        lbl_title.setStyleSheet(f"color: {COLOR_TEXT_PRIMARY.name()}; font-size: 12px; font-weight: 600;")
+        lbl_title.setStyleSheet(f"color: {COLOR_TEXT_PRIMARY.name()}; font-size: 11px; font-weight: 600;")
+        lbl_title.setWordWrap(True)
         text_col.addWidget(lbl_title)
 
         if description:
             lbl_desc = QLabel(description, row_widget)
-            lbl_desc.setStyleSheet(f"color: {COLOR_TEXT_MUTED.name()}; font-size: 11px;")
+            lbl_desc.setStyleSheet(f"color: {COLOR_TEXT_MUTED.name()}; font-size: 10px;")
             lbl_desc.setWordWrap(True)
             text_col.addWidget(lbl_desc)
 
@@ -922,7 +927,7 @@ class SettingsDialog(QDialog):
 
         ctrl_container = QHBoxLayout()
         ctrl_container.setContentsMargins(0, 0, 0, 0)
-        ctrl_container.setSpacing(8)
+        ctrl_container.setSpacing(6)
         if extra_controls:
             for extra in extra_controls:
                 ctrl_container.addWidget(extra, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -936,12 +941,12 @@ class SettingsDialog(QDialog):
     ) -> Tuple[QFrame, QLineEdit]:
         """Create paired color swatch preview and monospace #RRGGBB hex line edit."""
         swatch = QFrame(parent)
-        swatch.setFixedSize(34, 34)
+        swatch.setFixedSize(28, 28)
         edit = QLineEdit(parent)
-        edit.setFixedSize(118, 34)
+        edit.setFixedSize(96, 28)
         edit.setMaxLength(7)
         edit.setPlaceholderText(placeholder)
-        edit.setFont(QFont("Consolas", 11))
+        edit.setFont(QFont("Consolas", 10))
         edit.textChanged.connect(self._on_appearance_hex_changed)
         return swatch, edit
 
@@ -1301,8 +1306,8 @@ class SettingsDialog(QDialog):
         preview_stage = QFrame(card_preview)
         preview_stage.setStyleSheet("background-color: rgba(0, 0, 0, 0.40); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px;")
         stage_layout = QHBoxLayout(preview_stage)
-        stage_layout.setContentsMargins(16, 10, 16, 10)
-        stage_layout.setSpacing(24)
+        stage_layout.setContentsMargins(12, 6, 12, 6)
+        stage_layout.setSpacing(14)
         stage_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.preview_collapsed_notch = _NotchPreviewCanvas(is_expanded=False, parent=preview_stage)
@@ -1313,19 +1318,19 @@ class SettingsDialog(QDialog):
         self.appearance_preview_title.hide()
 
         col_layout = QVBoxLayout()
-        col_layout.setSpacing(6)
+        col_layout.setSpacing(4)
         col_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lbl_col_cap = QLabel("Collapsed Notch", preview_stage)
-        lbl_col_cap.setStyleSheet("color: rgba(255, 255, 255, 0.60); font-size: 11px; font-weight: 600; background: transparent; border: none;")
+        lbl_col_cap.setStyleSheet("color: rgba(255, 255, 255, 0.60); font-size: 10px; font-weight: 600; background: transparent; border: none;")
         lbl_col_cap.setAlignment(Qt.AlignmentFlag.AlignCenter)
         col_layout.addWidget(lbl_col_cap)
         col_layout.addWidget(self.preview_collapsed_notch, 0, Qt.AlignmentFlag.AlignHCenter)
 
         exp_layout = QVBoxLayout()
-        exp_layout.setSpacing(6)
+        exp_layout.setSpacing(4)
         exp_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lbl_exp_cap = QLabel("Expanded Oval", preview_stage)
-        lbl_exp_cap.setStyleSheet("color: rgba(255, 255, 255, 0.60); font-size: 11px; font-weight: 600; background: transparent; border: none;")
+        lbl_exp_cap.setStyleSheet("color: rgba(255, 255, 255, 0.60); font-size: 10px; font-weight: 600; background: transparent; border: none;")
         lbl_exp_cap.setAlignment(Qt.AlignmentFlag.AlignCenter)
         exp_layout.addWidget(lbl_exp_cap)
         exp_layout.addWidget(self.preview_expanded_card, 0, Qt.AlignmentFlag.AlignHCenter)
@@ -1344,8 +1349,8 @@ class SettingsDialog(QDialog):
 
         # 2. Options Card with sleek horizontal segmented tabs
         card_options, layout_options = self._create_setting_card(page_app)
-        layout_options.setContentsMargins(16, 12, 16, 14)
-        layout_options.setSpacing(10)
+        layout_options.setContentsMargins(12, 8, 12, 10)
+        layout_options.setSpacing(8)
 
         self.tabs_appearance = QTabWidget(card_options)
         self.tabs_appearance.setStyleSheet("""
@@ -1353,7 +1358,7 @@ class SettingsDialog(QDialog):
                 border: none;
                 background: transparent;
                 padding: 0px;
-                margin-top: 8px;
+                margin-top: 6px;
             }
             QTabBar {
                 background: transparent;
@@ -1362,10 +1367,10 @@ class SettingsDialog(QDialog):
                 background-color: rgba(255, 255, 255, 0.06);
                 color: rgba(255, 255, 255, 0.65);
                 border: 1px solid rgba(255, 255, 255, 0.10);
-                border-radius: 8px;
-                padding: 7px 18px;
-                margin-right: 8px;
-                font-size: 12px;
+                border-radius: 6px;
+                padding: 5px 12px;
+                margin-right: 6px;
+                font-size: 11px;
                 font-weight: 500;
             }
             QTabBar::tab:selected {
@@ -1390,7 +1395,7 @@ class SettingsDialog(QDialog):
         self.combo_bg_mode.addItem("Solid Color", "solid")
         self.combo_bg_mode.addItem("Gradient", "gradient")
         self.combo_bg_mode.addItem("Custom Banner Image", "image")
-        self.combo_bg_mode.setFixedWidth(180)
+        self.combo_bg_mode.setFixedWidth(150)
         self.combo_bg_mode.currentIndexChanged.connect(self._on_bg_mode_changed)
         self._add_control_row(
             layout_colors,
@@ -1418,16 +1423,16 @@ class SettingsDialog(QDialog):
         )
 
         app_actions_row = QHBoxLayout()
-        app_actions_row.setContentsMargins(0, 8, 0, 0)
+        app_actions_row.setContentsMargins(0, 6, 0, 0)
         app_actions_row.addStretch()
         self.btn_reset_appearance = QPushButton("Reset", tab_colors)
-        self.btn_reset_appearance.setFixedHeight(30)
+        self.btn_reset_appearance.setFixedHeight(28)
         self.btn_reset_appearance.setStyleSheet(get_button_stylesheet())
         self.btn_reset_appearance.clicked.connect(self._reset_appearance_defaults)
         app_actions_row.addWidget(self.btn_reset_appearance)
         layout_colors.addLayout(app_actions_row)
         layout_colors.addStretch(1)
-        self.tabs_appearance.addTab(tab_colors, "Background && Hex Colors")
+        self.tabs_appearance.addTab(tab_colors, "Background && Colors")
 
         # Tab 1: Gradient Options
         tab_grad = QWidget()
@@ -1439,7 +1444,7 @@ class SettingsDialog(QDialog):
         for preset_name in GRADIENT_PRESETS:
             self.combo_gradient_preset.addItem(preset_name, preset_name)
         self.combo_gradient_preset.addItem("Custom", "Custom")
-        self.combo_gradient_preset.setFixedWidth(180)
+        self.combo_gradient_preset.setFixedWidth(150)
         self.combo_gradient_preset.currentIndexChanged.connect(self._on_gradient_preset_changed)
         self._add_control_row(
             layout_grad,
@@ -1451,7 +1456,7 @@ class SettingsDialog(QDialog):
         self.combo_gradient_style = QComboBox(tab_grad)
         for style_key, style_label in GRADIENT_STYLES:
             self.combo_gradient_style.addItem(style_label, style_key)
-        self.combo_gradient_style.setFixedWidth(200)
+        self.combo_gradient_style.setFixedWidth(160)
         self.combo_gradient_style.currentIndexChanged.connect(self._on_gradient_style_changed)
         self._add_control_row(
             layout_grad,
@@ -1473,7 +1478,7 @@ class SettingsDialog(QDialog):
         self.swatch_grad_2, self.txt_grad_color_2 = self._create_hex_color_control(tab_grad, "Optional")
         self.txt_grad_color_2.textChanged.connect(self._on_gradient_hex_edited)
         self.btn_clear_grad_mid = QPushButton("Clear", tab_grad)
-        self.btn_clear_grad_mid.setFixedSize(56, 30)
+        self.btn_clear_grad_mid.setFixedSize(50, 28)
         self.btn_clear_grad_mid.setStyleSheet(get_button_stylesheet())
         self.btn_clear_grad_mid.clicked.connect(lambda: self.txt_grad_color_2.setText(""))
         self._add_control_row(
@@ -1503,15 +1508,15 @@ class SettingsDialog(QDialog):
         layout_banners.setSpacing(8)
 
         self.txt_expanded_image_path = QLineEdit(tab_banners)
-        self.txt_expanded_image_path.setPlaceholderText("Select an image for the expanded card banner (PNG, JPG, WEBP)...")
-        self.txt_expanded_image_path.setFixedHeight(32)
+        self.txt_expanded_image_path.setPlaceholderText("Select image for expanded card (PNG, JPG, WEBP)...")
+        self.txt_expanded_image_path.setFixedHeight(28)
         self.txt_expanded_image_path.textChanged.connect(self._on_appearance_hex_changed)
         self.btn_browse_expanded_image = QPushButton("Browse...", tab_banners)
-        self.btn_browse_expanded_image.setFixedSize(78, 32)
+        self.btn_browse_expanded_image.setFixedSize(68, 28)
         self.btn_browse_expanded_image.setStyleSheet(get_button_stylesheet())
         self.btn_browse_expanded_image.clicked.connect(lambda: self._browse_banner_image("expanded"))
         self.btn_clear_expanded_image = QPushButton("Clear", tab_banners)
-        self.btn_clear_expanded_image.setFixedSize(58, 32)
+        self.btn_clear_expanded_image.setFixedSize(48, 28)
         self.btn_clear_expanded_image.setStyleSheet(get_button_stylesheet())
         self.btn_clear_expanded_image.clicked.connect(lambda: self._clear_banner_image("expanded"))
         self._add_banner_picker_block(
@@ -1523,25 +1528,25 @@ class SettingsDialog(QDialog):
         )
 
         self.txt_collapsed_image_path = QLineEdit(tab_banners)
-        self.txt_collapsed_image_path.setPlaceholderText("Select an image for the collapsed notch strip...")
-        self.txt_collapsed_image_path.setFixedHeight(32)
+        self.txt_collapsed_image_path.setPlaceholderText("Select image for collapsed notch strip...")
+        self.txt_collapsed_image_path.setFixedHeight(28)
         self.txt_collapsed_image_path.textChanged.connect(self._on_appearance_hex_changed)
         self.btn_browse_collapsed_image = QPushButton("Browse...", tab_banners)
-        self.btn_browse_collapsed_image.setFixedSize(78, 32)
+        self.btn_browse_collapsed_image.setFixedSize(68, 28)
         self.btn_browse_collapsed_image.setStyleSheet(get_button_stylesheet())
         self.btn_browse_collapsed_image.clicked.connect(lambda: self._browse_banner_image("collapsed"))
         self.btn_copy_expanded_to_collapsed = QPushButton("Use Expanded", tab_banners)
-        self.btn_copy_expanded_to_collapsed.setFixedSize(102, 32)
+        self.btn_copy_expanded_to_collapsed.setFixedSize(86, 28)
         self.btn_copy_expanded_to_collapsed.setStyleSheet(get_button_stylesheet())
         self.btn_copy_expanded_to_collapsed.clicked.connect(self._copy_expanded_banner_to_collapsed)
         self.btn_clear_collapsed_image = QPushButton("Clear", tab_banners)
-        self.btn_clear_collapsed_image.setFixedSize(58, 32)
+        self.btn_clear_collapsed_image.setFixedSize(48, 28)
         self.btn_clear_collapsed_image.setStyleSheet(get_button_stylesheet())
         self.btn_clear_collapsed_image.clicked.connect(lambda: self._clear_banner_image("collapsed"))
         self._add_banner_picker_block(
             layout_banners,
             "Collapsed Notch Banner",
-            "Custom image banner rendered inside the compact 220×34 top-bezel notch.",
+            "Custom image banner rendered inside the compact top-bezel notch.",
             self.txt_collapsed_image_path,
             [
                 self.btn_browse_collapsed_image,
@@ -1553,7 +1558,7 @@ class SettingsDialog(QDialog):
         self.combo_image_alignment = QComboBox(tab_banners)
         for align_key, align_label in IMAGE_ALIGNMENTS:
             self.combo_image_alignment.addItem(align_label, align_key)
-        self.combo_image_alignment.setFixedWidth(160)
+        self.combo_image_alignment.setFixedWidth(140)
         self.combo_image_alignment.currentIndexChanged.connect(self._on_appearance_hex_changed)
         self._add_control_row(
             layout_banners,
@@ -1564,14 +1569,14 @@ class SettingsDialog(QDialog):
 
         self.sld_image_dim = QSlider(Qt.Orientation.Horizontal, tab_banners)
         self.sld_image_dim.setRange(0, 85)
-        self.sld_image_dim.setFixedWidth(150)
+        self.sld_image_dim.setFixedWidth(120)
         self.sld_image_dim.setStyleSheet(
             "QSlider::groove:horizontal { height: 5px; background: #262630; border-radius: 2px; }"
             "QSlider::sub-page:horizontal { background: #00FF7F; border-radius: 2px; }"
             "QSlider::handle:horizontal { background: #FFFFFF; border: 1px solid #141414; width: 14px; margin-top: -5px; margin-bottom: -5px; border-radius: 7px; }"
         )
         self.lbl_image_dim_val = QLabel("35%", tab_banners)
-        self.lbl_image_dim_val.setFixedWidth(40)
+        self.lbl_image_dim_val.setFixedWidth(36)
         self.lbl_image_dim_val.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.lbl_image_dim_val.setStyleSheet(f"color: {COLOR_ACCENT_GREEN.name()}; font-weight: bold;")
         self.sld_image_dim.valueChanged.connect(self._on_image_dim_changed)
@@ -1583,7 +1588,7 @@ class SettingsDialog(QDialog):
             extra_controls=[self.sld_image_dim],
         )
         layout_banners.addStretch(1)
-        self.tabs_appearance.addTab(tab_banners, "Custom Image Banners")
+        self.tabs_appearance.addTab(tab_banners, "Custom Banners")
 
         self.tabs_appearance.currentChanged.connect(self._on_appearance_tab_changed)
         layout_options.addWidget(self.tabs_appearance)
