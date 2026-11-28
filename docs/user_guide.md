@@ -49,7 +49,7 @@ Welcome to **MediaDock**! This guide covers installing, configuring, and operati
 MediaDock stays hidden until an active media session (Spotify, Chrome/YouTube, Edge, VLC, etc.) is detected, then presents a hybrid top-center overlay:
 
 - **Collapsed Slim Notch (`220×34` px)**:
-  - Anchored flush against the top screen bezel (`y = 0`) with `8px` flared top ears and `14px` bottom corners. Displays rounded miniature album artwork (or source vector icon), elided track title, a 3-bar reactive pulse, and a 12-hour tabular clock.
+  - Anchored flush against the top screen bezel (`y = 0`) with `8px` flared top ears and `14px` bottom corners. Displays rounded miniature album artwork (or source vector icon), elided track title, a 3-bar reactive pulse, and an adaptive 12h/24h tabular clock (adhering automatically to Windows system time settings).
 - **Expanded Oval Frosted Card (`410×178` px, or `410×216` px with lyrics)**:
   - Hover over (or click, depending on your trigger setting) the notch to expand smoothly downward into a floating oval card (`y = 12`, `32px` corners) with an ambient cover-art glow:
     - **Play / Pause**: Click the central solid white circular play/pause disc.
@@ -76,7 +76,7 @@ Open the frosted Gaussian-blur **Settings** window (`850×600` px) via the botto
 - **Global Shortcuts**: Customize OS-wide shortcuts for **Show/Hide MediaDock** (default: `Ctrl+Alt+S`) and **Toggle Play/Pause** (default: `Ctrl+Alt+Space`).
   - Supports 2-key or 3-key combinations (`Ctrl`, `Alt`, `Shift`, `Win` + `A-Z`, `0-9`, `Space`, `Tab`, `Return`, `F1-F24`).
 - **Dynamic Island**: Configure **Expansion Trigger** (*Hover to Expand* or *Click to Expand*), **Hover Intent Delay** (`0–1000 ms`), and **Collapse Delay** (`500–30000 ms`).
-- **Appearance**: Choose **Background Style** (*Solid Color*, *Gradient*, or *Custom Banner Image*), customize solid background & border `#RRGGBB` hex colors, pick from 8 gradient presets or custom 2/3-stop hex colors across 7 gradient styles (*Diagonal*, *Horizontal*, *Vertical*, *Reverse Diagonal*, *Radial*, *Conic Sweep*, *Mesh*), or select custom image banners (`PNG`, `JPG`, `WEBP`, `BMP`) separately for the **Expanded Card** and **Collapsed Notch** with crop focus, `0–85%` readability dim slider, and live dual Collapsed/Expanded previews scaled to fit without horizontal scrolling.
+- **Appearance**: Seamless tab-based navigation across **Background & Colors** (*Solid fill and border #RRGGBB hex*), **Gradient Options** (8 curated presets or custom 2/3-stop hex colors across 7 styles including dynamic *Conic Sweep*), and **Custom Banners** (custom `PNG`/`JPG`/`WEBP`/`BMP` banners for Expanded and Collapsed states with dim control and scaled dual previews without horizontal scrolling).
 - **Audio & Equalizer**: Choose **Visualizer Spectrum Mode** (*True FFT Frequency Spectrum* or *Time-Domain RMS Energy*), adjust Preamp Volume Boost (`0` to `+12 dB`), Bass/Clarity/Treble tone controls, Noise Gate (`0%–50%`), and the 5-band graphic EQ with presets.
 - **About**: View version details, clickable GitHub repository/issue links, and runtime shortcut summary.
 
