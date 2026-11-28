@@ -938,29 +938,10 @@ class MainWindow(FramelessWindow):
         self.combo_sessions.currentIndexChanged.connect(self._on_session_combo_changed)
         self.combo_sessions.hide()
 
-        # Action Dock Buttons (Pin/Lock & Settings) placed in top-right header row
-        self.btn_pin = QPushButton(self._media_tile_frame)
-        self.btn_pin.setFixedSize(22, 22)
-        self.btn_pin.setCheckable(True)
-        self.btn_pin.setToolTip("Pin Notch Open")
-        self.btn_pin.setStyleSheet(get_desknotch_icon_button_stylesheet())
-        self.btn_pin.setIcon(get_svg_icon("pin", 12, FROST_WHITE_MUTED))
-        self.btn_pin.toggled.connect(self._on_btn_pin_toggled)
-
-        self.btn_settings = QPushButton(self._media_tile_frame)
-        self.btn_settings.setFixedSize(22, 22)
-        self.btn_settings.setToolTip("Settings")
-        self.btn_settings.setStyleSheet(get_desknotch_icon_button_stylesheet())
-        self.btn_settings.setIcon(get_svg_icon("settings", 12, FROST_WHITE_MUTED))
-        self.btn_settings.clicked.connect(lambda: self.open_settings_requested.emit())
-
         source_row.addWidget(self._visualizer)
         source_row.addWidget(self.lbl_source)
         source_row.addWidget(self.combo_sessions)
         source_row.addStretch()
-        source_row.addWidget(self.btn_pin)
-        source_row.addSpacing(2)
-        source_row.addWidget(self.btn_settings)
 
         self.title_label = ElidedLabel("MediaDock", self._media_tile_frame)
         title_font = QFont("Segoe UI", 11, QFont.Weight.Bold)
@@ -1126,9 +1107,27 @@ class MainWindow(FramelessWindow):
         self.progress_slider.sliderMoved.connect(self._on_slider_moved)
         self.progress_slider.sliderReleased.connect(self._on_slider_released)
 
+        # DeskNotch Action Dock Buttons (Pin/Lock & Settings)
+        self.btn_pin = QPushButton(self._expanded_widget)
+        self.btn_pin.setFixedSize(22, 22)
+        self.btn_pin.setCheckable(True)
+        self.btn_pin.setToolTip("Pin Notch Open")
+        self.btn_pin.setStyleSheet(get_desknotch_icon_button_stylesheet())
+        self.btn_pin.setIcon(get_svg_icon("pin", 12, FROST_WHITE_MUTED))
+        self.btn_pin.toggled.connect(self._on_btn_pin_toggled)
+
+        self.btn_settings = QPushButton(self._expanded_widget)
+        self.btn_settings.setFixedSize(22, 22)
+        self.btn_settings.setToolTip("Settings")
+        self.btn_settings.setStyleSheet(get_desknotch_icon_button_stylesheet())
+        self.btn_settings.setIcon(get_svg_icon("settings", 12, FROST_WHITE_MUTED))
+        self.btn_settings.clicked.connect(lambda: self.open_settings_requested.emit())
+
         progress_layout.addWidget(self.lbl_position)
         progress_layout.addWidget(self.progress_slider)
         progress_layout.addWidget(self.lbl_duration)
+        progress_layout.addWidget(self.btn_pin)
+        progress_layout.addWidget(self.btn_settings)
 
         expanded_layout.addWidget(self._media_tile_frame)
         expanded_layout.addWidget(self.lyrics_label)
