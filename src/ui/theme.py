@@ -516,15 +516,16 @@ def build_notch_gradient(
     elif style == "radial":
         grad = QRadialGradient(rect.center(), max(rect.width(), rect.height()) * 0.65)
     elif style == "conic":
-        # Remap conic sweep to smooth radial gradient to eliminate sharp seam/pinch through lyrics or controls
-        grad = QRadialGradient(rect.center(), max(rect.width(), rect.height()) * 0.75)
+        grad = QConicalGradient(rect.center(), 45.0)
         if c2 is not None:
             grad.setColorAt(0.0, c1)
-            grad.setColorAt(0.50, c2)
-            grad.setColorAt(1.0, c3)
+            grad.setColorAt(0.35, c2)
+            grad.setColorAt(0.70, c3)
+            grad.setColorAt(1.0, c1)
         else:
             grad.setColorAt(0.0, c1)
-            grad.setColorAt(1.0, c3)
+            grad.setColorAt(0.5, c3)
+            grad.setColorAt(1.0, c1)
         return grad
     else:
         # "linear_diag" or base layer of "mesh"
@@ -555,25 +556,21 @@ def paint_notch_surface(
 
     has_rendered_banner = False
     if appearance.bg_mode == "gradient":
-        gc1 = _clamp_surface_tone(appearance.gradient_color_1)
-        gc2 = _clamp_surface_tone(appearance.gradient_color_2) if appearance.gradient_color_2 else None
-        gc3 = _clamp_surface_tone(appearance.gradient_color_3)
         grad = build_notch_gradient(
             rect,
             appearance.gradient_style,
-            gc1,
-            gc2,
-            gc3,
+            appearance.gradient_color_1,
+            appearance.gradient_color_2,
+            appearance.gradient_color_3,
         )
         painter.fillPath(path, grad)
         if appearance.gradient_style == "mesh":
             painter.save()
             painter.setClipPath(path)
             accent_stop = appearance.gradient_color_2 or appearance.gradient_color_3
-            clamped_accent = _clamp_surface_tone(accent_stop, max_sat=0.45, max_val=0.22)
-            blob_a = QColor(clamped_accent)
+            blob_a = QColor(accent_stop)
             blob_a.setAlpha(175)
-            blob_b = QColor(clamped_accent)
+            blob_b = QColor(accent_stop)
             blob_b.setAlpha(0)
             blob_center_x = rect.left() + rect.width() * 0.78
             blob_center_y = rect.top() + rect.height() * 0.25
@@ -623,9 +620,8 @@ def paint_notch_surface(
         glow_cx = rect.left() + 68.0
         glow_cy = rect.top() + 72.0
         glow_grad = QRadialGradient(glow_cx, glow_cy, float(rect.width() * 0.65))
-        clamped_glow = _clamp_surface_tone(ambient_accent, max_sat=0.40, max_val=0.22)
-        c1 = QColor(clamped_glow)
-        c2 = QColor(clamped_glow)
+        c1 = QColor(ambient_accent)
+        c2 = QColor(ambient_accent)
         if has_rendered_banner or appearance.bg_mode == "gradient":
             c1.setAlpha(38)
             c2.setAlpha(8)
@@ -636,8 +632,6 @@ def paint_notch_surface(
         glow_grad.setColorAt(0.55, c2)
         glow_grad.setColorAt(1.0, QColor(0, 0, 0, 0))
         painter.fillRect(rect, glow_grad)
-        # Subtle dark scrim over ambient glow layer so lyrics and frost-white controls remain high-contrast
-        painter.fillRect(rect, QColor(8, 10, 14, 55))
         painter.restore()
 
     # 4. Crisp inner light-catch + outer border
