@@ -269,20 +269,17 @@ class VolumeWedgeWidget(QWidget):
         right = w - pad_x
         bottom = h - pad_y
         top_right = pad_y
-        # Slanted wedge: left edge has an organic rounded bullet nose
-        h_min = 2.8
-        top_left = bottom - h_min
+        # Slanted wedge: sharp tip at left end, smooth rounded right corners
+        top_left = bottom
 
-        # Construct smoothly tapered wedge path (rounded left nose, rounded right corners)
+        # Construct smoothly tapered wedge path (sharp left tip, rounded right corners)
         wedge_path = QPainterPath()
-        wedge_path.moveTo(left + 2.0, bottom)
+        wedge_path.moveTo(left, bottom)
         wedge_path.lineTo(right - 2.5, bottom)
         wedge_path.quadTo(right, bottom, right, bottom - 2.5)
         wedge_path.lineTo(right, top_right + 2.5)
         wedge_path.quadTo(right, top_right, right - 2.5, top_right)
-        wedge_path.lineTo(left + 2.5, top_left)
-        # Organic curved nose enclosing the left tip
-        wedge_path.quadTo(left, (top_left + bottom) / 2.0, left + 2.0, bottom)
+        wedge_path.lineTo(left, bottom)
         wedge_path.closeSubpath()
 
         # 1. Unfilled Background Track (dark translucent glass)

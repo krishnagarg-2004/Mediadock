@@ -1068,7 +1068,7 @@ class MainWindow(FramelessWindow):
         self.btn_mute.setFixedSize(22, 22)
         self.btn_mute.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_mute.setStyleSheet(transport_btn_qss)
-        self.btn_mute.setIcon(get_svg_icon("volume", 13, FROST_WHITE_MUTED))
+        self.btn_mute.setIcon(get_svg_icon("volume", 13, QColor("#FFFFFF")))
         self.btn_mute.setToolTip("Mute / Unmute Computer Audio")
         self.btn_mute.clicked.connect(self._on_btn_mute_clicked)
 
@@ -1087,9 +1087,9 @@ class MainWindow(FramelessWindow):
         controls_layout.addWidget(self.btn_play_pause, 0, Qt.AlignmentFlag.AlignVCenter)
         controls_layout.addSpacing(6)
         controls_layout.addWidget(self.btn_next, 0, Qt.AlignmentFlag.AlignVCenter)
-        controls_layout.addSpacing(14)
+        controls_layout.addSpacing(16)
         controls_layout.addWidget(self.btn_mute, 0, Qt.AlignmentFlag.AlignVCenter)
-        controls_layout.addSpacing(5)
+        controls_layout.addSpacing(8)
         controls_layout.addWidget(self.slider_volume, 0, Qt.AlignmentFlag.AlignVCenter)
         controls_layout.addStretch(1)
 
@@ -1277,7 +1277,7 @@ class MainWindow(FramelessWindow):
                 self.lbl_volume_percent.setText(f"{state.volume_percent}%")
                 self.lbl_volume_percent.setStyleSheet("color: rgba(255, 255, 255, 0.65); font-size: 10px; font-weight: 500;")
 
-        icon_color = QColor("#C1121C") if state.is_muted else FROST_WHITE_MUTED
+        icon_color = QColor("#FF4757") if state.is_muted else QColor("#FFFFFF")
         icon_name = "mute" if state.is_muted or state.volume_percent == 0 else "volume"
         self.btn_mute.setIcon(get_svg_icon(icon_name, 13, icon_color))
         self.slider_volume.setToolTip(f"System Volume: {state.volume_percent}%")
