@@ -1113,14 +1113,14 @@ class MainWindow(FramelessWindow):
         self.btn_pin.setCheckable(True)
         self.btn_pin.setToolTip("Pin Notch Open")
         self.btn_pin.setStyleSheet(get_desknotch_icon_button_stylesheet())
-        self.btn_pin.setIcon(get_svg_icon("pin", 12, FROST_WHITE_MUTED))
+        self.btn_pin.setIcon(get_svg_icon("pin", 12, FROST_WHITE_ACTIVE))
         self.btn_pin.toggled.connect(self._on_btn_pin_toggled)
 
         self.btn_settings = QPushButton(self._expanded_widget)
         self.btn_settings.setFixedSize(22, 22)
         self.btn_settings.setToolTip("Settings")
         self.btn_settings.setStyleSheet(get_desknotch_icon_button_stylesheet())
-        self.btn_settings.setIcon(get_svg_icon("settings", 12, FROST_WHITE_MUTED))
+        self.btn_settings.setIcon(get_svg_icon("settings", 12, FROST_WHITE_ACTIVE))
         self.btn_settings.clicked.connect(lambda: self.open_settings_requested.emit())
 
         progress_layout.addWidget(self.lbl_position)
@@ -1200,7 +1200,7 @@ class MainWindow(FramelessWindow):
         """Pin or unpin expanded notch open (prevents collapse timeout on mouse leave)."""
         self._is_pinned = checked
         icon_name = "pin_active" if checked else "pin"
-        color = FROST_WHITE_ACTIVE if checked else FROST_WHITE_MUTED
+        color = FROST_WHITE_ACTIVE
         self.btn_pin.setIcon(get_svg_icon(icon_name, 12, color))
         if checked and self._collapse_timer.isActive():
             self._collapse_timer.stop()

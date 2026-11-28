@@ -9,12 +9,12 @@
 - **Universal Windows Media Control**: Works automatically with any player that supports Windows Global System Media Transport Controls (GSMTC), with quick switching when multiple media apps are open.
 - **Hybrid Top-Center Design**:
   - **Collapsed Notch (`220 × 34` px)**: Sits flush against the top edge of your screen (`y = 0`) with curved bezel ears, rounded mini artwork or app icon, track title, 3-bar audio pulse, and 12-hour clock.
-  - **Expanded Oval Card (`410 × 178` px)**: Smoothly drops into a floating rounded card (`y = 12`) with album artwork, ambient color glow, playback controls (Previous, Play/Pause, Next, Shuffle, Repeat), interactive progress scrub bar, Pin lock, and live **Synchronized Lyrics** (`410 × 216` px).
+  - **Expanded Oval Card (`410 × 178` px)**: Smoothly drops into a floating rounded card (`y = 12`) with album artwork, ambient color glow, playback controls (Shuffle, Previous, Play/Pause, Next), dedicated mute toggle & sharp triangular volume slant, Pin lock, Settings action, interactive progress scrub bar, and live **Synchronized Lyrics** (`410 × 216` px).
   - **Synchronized Lyrics Drawer / Modal**: Click the single-line lyrics preview to open a floating translucent frosted-glass drawer with full multi-line lyrics, active line auto-scrolling, dynamic album-art accent highlighting, and click-to-seek song playback.
 - **Real-Time Audio Visualizer**: Captures live desktop audio output using Windows WASAPI loopback and renders a mirrored waveform in either **True FFT Frequency Spectrum** or **RMS Energy** mode.
 - **System Equalizer Bridge (via Equalizer APO)**: Includes a `+12 dB` preamp boost, bass/clarity/treble tone sliders, noise gate, and 5-band graphic EQ presets *(see [How Audio Connects to Your PC](#how-audio-settings-connect-to-your-pc))*.
-- **Rich Appearance Customization**: Choose **Solid Hex Colors (`#RRGGBB`)**, **8 Gradient Presets or Custom 2/3-Stop Gradients** across **7 Styles**, or **Custom Banner Images** set separately for the **Collapsed Notch** and **Expanded Card** with live previews.
-- **Frosted Gaussian-Blur Settings UI**: Native Windows 11 DWM Acrylic blur dialog (with Windows 10 fallback) organized into 6 clean scrollable sections, featuring an integrated **GitHub Update Checker**.
+- **Rich Appearance Customization**: Choose **Solid Hex Colors (`#RRGGBB`)**, **8 Vibrant Gradient Presets or Custom 2/3-Stop Gradients** across **7 Styles (including dynamic Conic Sweep)**, or **Custom Banner Images** set separately for the **Collapsed Notch** and **Expanded Card** with dual live previews.
+- **Frosted Gaussian-Blur Settings UI**: Native Windows 11 DWM Acrylic blur dialog (with Windows 10 fallback) organized into 6 clean scrollable sections without horizontal overflow, featuring an integrated **GitHub Update Checker**.
 - **Desktop & Display Integration**: System tray controls, global OS hotkeys (`Ctrl+Alt+S` and `Ctrl+Alt+Space`), fullscreen game/video auto-hide, dynamic multi-monitor hotplug & resolution re-anchoring, single-instance protection, and Windows startup integration.
 - **Automated CI/CD & Installer**: Full GitHub Actions test suite and automated release publisher, with Inno Setup Windows installer (`MediaDock-Setup.exe`) and standalone PyInstaller executable (`MediaDock.exe`).
 
@@ -33,11 +33,11 @@
          Hover or Click
                ▼
   ╭──────────────────────────╮
-  │  ┌────┐  SPOTIFY  ▶ / ⏸  │
+  │  ┌────┐  SPOTIFY         │
   │  │Art │  Song & Artist   │  ◄── EXPANDED OVAL CARD (floating at y = 12)
-  │  └────┘  ⏮ ⚪ ⏭  🔀 🔁    │
+  │  └────┘  🔀 ⏮ ⚪ ⏭  🔊 ◢  │
   │   ♪ Synced Lyrics Strip   │
-  │  01:12 ━━●━━━━━━━ 03:40  │
+  │  01:12 ━━●━━━━ 03:40 📌 ⚙ │
   ╰──────────────────────────╯
 ```
 
@@ -96,7 +96,7 @@ python -m src.main
 ```
 
 ### Run Tests & Build `.exe`
-- **Run full automated test suite (333 tests)**:
+- **Run full automated test suite (337 tests)**:
   ```cmd
   .venv\Scripts\python.exe -m unittest discover -s tests
   ```
@@ -130,7 +130,7 @@ Mediadock/
 │   ├── ui/              # Hybrid notch/oval MainWindow, lyrics drawer, SettingsDialog, SystemTray, Hotkeys
 │   ├── utils/           # Windows HKCU Run startup registry helper
 │   └── main.py          # App entrypoint, single-instance guard & tray bootstrap
-├── tests/               # 333 unit & integration tests across 35 test modules
+├── tests/               # 337 unit & integration tests across 36 test modules
 ├── MediaDock.spec       # PyInstaller executable specification
 └── requirements.txt     # Python runtime & build dependencies
 ```
@@ -166,5 +166,6 @@ You can also open a [GitHub Issue](https://github.com/krishnagarg-2004/Mediadock
 - **Lyrics, UX Polish & Bug Fixes**: 3-tier synchronized lyrics fetching with metadata sanitization and stale-fetch race handling; fixed shuffle/repeat active-state button highlight (icon color only, no background square); Windows volume OSD overlay restored (zero-GUID event context in CoreAudio calls); mouse-wheel no longer accidentally changes Settings controls — values only change via click; Reset button in Appearance simplified; support contact email added to About page (**322 tests passing**).
 - **V1.0.0 Release Architecture & Enhancements**: Interactive multi-line synchronized lyrics drawer with line auto-scrolling, dynamic album accent highlighting, and click-to-seek playback; dynamic multi-monitor display hotplug and resolution re-anchoring; GitHub Releases update checker in Settings About tab; Inno Setup Windows installer script (`MediaDock-Setup.exe`); and GitHub Actions CI/CD release workflow for automated testing and release publishing (**327 tests passing**).
 - **VLC-Style Chromatic Volume Wedge & Wheel Control**: Upward-sloping triangular wedge volume slider (0-100%) inspired by VLC with classic chromatic ramp (Green -> Yellow -> Amber -> Coral), smooth click-to-seek, horizontal drag scrubbing, mouse-wheel volume scrolling (+/- 5%), muted glass state, and real-time laptop CoreAudio synchronization (**333 tests passing**).
+- **UI Modernization, Frost-White Controls & Settings Compaction**: Restored Pin Lock and Settings actions into bottom scrub bar; styled mute, pin, and settings buttons in high-contrast frost white (`#F4F6F9`); made volume wedge razor-sharp at left apex with balanced spacing; preserved vivid unmuted background gradients with dynamic Conic Sweep; and scaled down Settings Appearance live preview canvases and tab cards without horizontal scrolling or clipping (**337 tests passing**).
 
 </details>
