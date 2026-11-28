@@ -925,6 +925,7 @@ class MainWindow(FramelessWindow):
         self.status_label.setStyleSheet(
             f"color: {text_hex}; background-color: {bg_hex}; border-radius: 4px; padding: 1px 5px;"
         )
+        self.status_label.hide()
 
         # Active Session Switcher Pill
         self.combo_sessions = QComboBox(self._media_tile_frame)
@@ -958,9 +959,8 @@ class MainWindow(FramelessWindow):
         source_row.addWidget(self.combo_sessions)
         source_row.addStretch()
         source_row.addWidget(self.btn_pin)
+        source_row.addSpacing(2)
         source_row.addWidget(self.btn_settings)
-        source_row.addSpacing(4)
-        source_row.addWidget(self.status_label)
 
         self.title_label = ElidedLabel("MediaDock", self._media_tile_frame)
         title_font = QFont("Segoe UI", 11, QFont.Weight.Bold)
@@ -1059,30 +1059,27 @@ class MainWindow(FramelessWindow):
         self.btn_repeat.setCheckable(True)
         self.btn_repeat.setToolTip("Repeat: Off")
         self.btn_repeat.setStyleSheet(transport_btn_qss)
-        self.btn_repeat.setIcon(get_svg_icon("repeat", 12, QColor(255, 255, 255, 165)))
+        self.btn_repeat.setIcon(get_svg_icon("repeat", 12, FROST_WHITE_MUTED))
         self.btn_repeat.clicked.connect(self._on_btn_repeat_clicked)
+        self.btn_repeat.hide()
 
-        # Minimalist speaker icon placed directly in front of the volume slant (no hover effects)
+        # Speaker mute button matching shuffle button styling (22x22, clean borderless)
         self.btn_mute = QPushButton(self._media_tile_frame)
-        self.btn_mute.setFixedSize(16, 16)
+        self.btn_mute.setFixedSize(22, 22)
         self.btn_mute.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_mute.setStyleSheet(
-            "QPushButton { background: transparent; border: none; padding: 0px; margin: 0px; }"
-            "QPushButton:hover { background: transparent; border: none; }"
-            "QPushButton:pressed { background: transparent; border: none; }"
-        )
-        self.btn_mute.setIcon(get_svg_icon("volume", 13, QColor(255, 255, 255, 220)))
+        self.btn_mute.setStyleSheet(transport_btn_qss)
+        self.btn_mute.setIcon(get_svg_icon("volume", 13, FROST_WHITE_MUTED))
         self.btn_mute.setToolTip("Mute / Unmute Computer Audio")
         self.btn_mute.clicked.connect(self._on_btn_mute_clicked)
 
-        # Polished dynamic VLC-style volume wedge (0 to 100%, shifted left, synchronized with lyrics accent)
-        self.slider_volume = VolumeWedgeWidget(self._media_tile_frame, initial_value=100, wedge_width=66, wedge_height=14)
+        # Polished dynamic VLC-style volume wedge (0 to 100%, synchronized with lyrics accent)
+        self.slider_volume = VolumeWedgeWidget(self._media_tile_frame, initial_value=100, wedge_width=52, wedge_height=14)
         self.slider_volume.setToolTip("System Volume")
         self.slider_volume.set_accent_color(self._current_accent)
         self.slider_volume.valueChanged.connect(self._on_volume_slider_changed)
         self.slider_volume.muteToggled.connect(lambda _: self._on_btn_mute_clicked())
 
-        # Transport controls centered with generous spacing before volume
+        # Equal, harmonious groups: Playback controls left-centered, volume controls comfortably placed with breathing room
         controls_layout.addWidget(self.btn_shuffle, 0, Qt.AlignmentFlag.AlignVCenter)
         controls_layout.addSpacing(6)
         controls_layout.addWidget(self.btn_prev, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -1090,12 +1087,11 @@ class MainWindow(FramelessWindow):
         controls_layout.addWidget(self.btn_play_pause, 0, Qt.AlignmentFlag.AlignVCenter)
         controls_layout.addSpacing(6)
         controls_layout.addWidget(self.btn_next, 0, Qt.AlignmentFlag.AlignVCenter)
-        controls_layout.addSpacing(6)
-        controls_layout.addWidget(self.btn_repeat, 0, Qt.AlignmentFlag.AlignVCenter)
-        controls_layout.addSpacing(18)
+        controls_layout.addSpacing(14)
         controls_layout.addWidget(self.btn_mute, 0, Qt.AlignmentFlag.AlignVCenter)
-        controls_layout.addSpacing(6)
+        controls_layout.addSpacing(5)
         controls_layout.addWidget(self.slider_volume, 0, Qt.AlignmentFlag.AlignVCenter)
+        controls_layout.addStretch(1)
 
         info_layout.addLayout(source_row)
         info_layout.addWidget(self.title_label)
@@ -1281,9 +1277,9 @@ class MainWindow(FramelessWindow):
                 self.lbl_volume_percent.setText(f"{state.volume_percent}%")
                 self.lbl_volume_percent.setStyleSheet("color: rgba(255, 255, 255, 0.65); font-size: 10px; font-weight: 500;")
 
-        icon_color = QColor("#C1121C") if state.is_muted else QColor("#FFFFFF")
+        icon_color = QColor("#C1121C") if state.is_muted else FROST_WHITE_MUTED
         icon_name = "mute" if state.is_muted or state.volume_percent == 0 else "volume"
-        self.btn_mute.setIcon(get_svg_icon(icon_name, 14, icon_color))
+        self.btn_mute.setIcon(get_svg_icon(icon_name, 13, icon_color))
         self.slider_volume.setToolTip(f"System Volume: {state.volume_percent}%")
         self.btn_mute.setToolTip("Unmute Computer Audio" if state.is_muted else "Mute Computer Audio")
 
