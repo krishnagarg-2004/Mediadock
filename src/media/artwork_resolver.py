@@ -1,5 +1,6 @@
 """Online album artwork resolver using iTunes Search API fallback when GSMTC provides no thumbnail."""
 
+from collections import OrderedDict
 import json
 import logging
 import re
@@ -15,31 +16,44 @@ from src.media.lyrics_provider import sanitize_metadata
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_MAX_CACHE_SIZE = 100
+
 
 class ArtworkResolver(QObject):
     """Fetches high-resolution album cover art in background thread when OS SMTC provides None."""
 
     artwork_resolved = Signal(str, str, bytes)  # (title, artist, image_bytes)
 
-    def __init__(self, parent: Optional[QObject] = None) -> None:
+    def __init__(self, parent: Optional[QObject] = None, max_cache_size: int = DEFAULT_MAX_CACHE_SIZE) -> None:
         super().__init__(parent)
-        self._cache: Dict[Tuple[str, str], Optional[bytes]] = {}
+        self._max_cache_size = max(1, max_cache_size)
+        self._cache: OrderedDict[Tuple[str, str], Optional[bytes]] = OrderedDict()
         self._pending_threads: Dict[Tuple[str, str], threading.Thread] = {}
         self._lock = threading.Lock()
 
+    def _trim_cache_locked(self) -> None:
+        """Evict oldest entries when cache exceeds capacity (must be called with _lock held)."""
+        while len(self._cache) > self._max_cache_size:
+            self._cache.popitem(last=False)
+
     def get_cached_artwork(self, title: str, artist: str) -> Optional[bytes]:
-        """Return cached artwork bytes if previously fetched."""
+        """Return cached artwork bytes if previously fetched and mark as recently used."""
         key = (title.strip().lower(), artist.strip().lower())
         with self._lock:
-            return self._cache.get(key)
+            if key in self._cache:
+                self._cache.move_to_end(key)
+                return self._cache[key]
+            return None
 
     def cache_artwork(self, title: str, artist: str, art_bytes: bytes) -> None:
-        """Cache known artwork bytes (e.g. from WinRT SMTC)."""
+        """Cache known artwork bytes (e.g. from WinRT SMTC) with LRU memory eviction."""
         if not title or not art_bytes:
             return
         key = (title.strip().lower(), artist.strip().lower())
         with self._lock:
             self._cache[key] = art_bytes
+            self._cache.move_to_end(key)
+            self._trim_cache_locked()
 
     def resolve_artwork_async(self, title: str, artist: str) -> None:
         """Launch background worker to fetch artwork from iTunes Search API if not already cached."""
@@ -72,6 +86,8 @@ class ArtworkResolver(QObject):
         key = (orig_title.strip().lower(), orig_artist.strip().lower())
         with self._lock:
             self._cache[key] = art_bytes
+            self._cache.move_to_end(key)
+            self._trim_cache_locked()
             self._pending_threads.pop(key, None)
 
         if art_bytes:

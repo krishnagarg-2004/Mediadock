@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 from typing import Optional, Union, List, Sequence
-from PySide6.QtCore import Qt, QTimer, QRectF, QTime
+from PySide6.QtCore import Qt, QTimer, QRectF, QTime, QLocale
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap, QFont
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel
 
@@ -223,10 +223,19 @@ class CollapsedNotchWidget(QWidget):
         layout.addWidget(self.clock_label, 0, Qt.AlignmentFlag.AlignVCenter)
 
     def _update_clock(self) -> None:
-        """Update compact 12-hour clock label (e.g. 9:41)."""
+        """Update compact clock label adhering to system 12h/24h time setting."""
         now = QTime.currentTime()
-        hour = now.hour() % 12 or 12
-        self.clock_label.setText(f"{hour}:{now.minute():02d}")
+        try:
+            fmt = QLocale.system().timeFormat(QLocale.FormatType.ShortFormat)
+            is_24h = "H" in fmt or "k" in fmt
+        except Exception:
+            is_24h = False
+
+        if is_24h:
+            self.clock_label.setText(f"{now.hour():02d}:{now.minute():02d}")
+        else:
+            hour = now.hour() % 12 or 12
+            self.clock_label.setText(f"{hour}:{now.minute():02d}")
 
     def _set_default_icon(self) -> None:
         """Set default media SVG icon pixmap."""

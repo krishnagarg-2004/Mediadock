@@ -1397,12 +1397,7 @@ class SettingsDialog(QDialog):
         self.combo_bg_mode.addItem("Custom Banner Image", "image")
         self.combo_bg_mode.setFixedWidth(150)
         self.combo_bg_mode.currentIndexChanged.connect(self._on_bg_mode_changed)
-        self._add_control_row(
-            layout_colors,
-            "Background Style",
-            self.combo_bg_mode,
-            "Choose solid color fill, multi-stop gradient, or custom banner images.",
-        )
+        self.combo_bg_mode.hide()
 
         self.swatch_bg_preview, self.txt_bg_color_hex = self._create_hex_color_control(tab_colors, "#000000")
         self._add_control_row(

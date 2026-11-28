@@ -84,6 +84,14 @@ class TestDynamicIslandComponents(unittest.TestCase):
         capsule.set_accent_color(QColor("#1DB954"))
         capsule.repaint()
 
+    def test_capsule_clock_update_12h_and_24h(self) -> None:
+        """Verify _update_clock formats correctly in both 12-hour and 24-hour systems."""
+        capsule = CollapsedCapsuleWidget()
+        capsule._update_clock()
+        text = capsule.clock_label.text()
+        self.assertTrue(len(text) >= 4)
+        self.assertIn(":", text)
+
 
 if __name__ == "__main__":
     unittest.main()

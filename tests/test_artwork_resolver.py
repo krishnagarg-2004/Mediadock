@@ -67,6 +67,20 @@ class TestArtworkResolver(unittest.TestCase):
         result = ArtworkResolver._fetch_itunes("NonexistentSong12345", "UnknownArtist99999")
         self.assertIsNone(result)
 
+    def test_cache_lru_eviction(self) -> None:
+        """Verify LRU cache limits size and evicts oldest items when capacity exceeded."""
+        resolver = ArtworkResolver(max_cache_size=2)
+        resolver.cache_artwork("Song1", "Artist1", b"data1")
+        resolver.cache_artwork("Song2", "Artist2", b"data2")
+        self.assertEqual(resolver.get_cached_artwork("Song1", "Artist1"), b"data1")
+        self.assertEqual(resolver.get_cached_artwork("Song2", "Artist2"), b"data2")
+
+        # Adding 3rd item should evict Song1 (least recently accessed if Song2 was accessed last, or Song1 if accessed first)
+        resolver.cache_artwork("Song3", "Artist3", b"data3")
+        self.assertEqual(resolver.get_cached_artwork("Song3", "Artist3"), b"data3")
+        self.assertEqual(resolver.get_cached_artwork("Song2", "Artist2"), b"data2")
+        self.assertIsNone(resolver.get_cached_artwork("Song1", "Artist1"))
+
 
 if __name__ == "__main__":
     unittest.main()
