@@ -4,6 +4,52 @@
 
 ---
 
+## 📥 Download & Quick Start
+
+You can get and run MediaDock using any of the three methods below. **Method 1 is strongly recommended for everyday users**:
+
+### 🌟 Method 1: Direct Executable Download (Recommended)
+> [!TIP]
+> **Only downloading `MediaDock.exe` is required to run the app alone!**  
+> You do **not** need Python, dependencies, command-line tools, or any installation setup. Everything MediaDock needs to run is bundled directly inside this single executable file.
+
+1. **Download directly from this repository**:  
+   👉 **[Download MediaDock.exe](bin/MediaDock.exe?raw=true)** *(or grab it from the [`bin/`](bin/) folder)*
+2. Move **`MediaDock.exe`** wherever you like (e.g. your Desktop or Applications folder).
+3. Double-click **`MediaDock.exe`** to run!
+4. Start playing any music or video (Spotify, YouTube, VLC, Apple Music), and the notch will smoothly appear at the top of your screen.
+
+> [!NOTE]
+> **Windows SmartScreen Note**:  
+> Since this is a custom-built open-source executable without a paid enterprise digital certificate, Windows Defender SmartScreen may display a blue *"Windows protected your PC"* prompt on the first run.  
+> Simply click **"More info"** ➔ **"Run anyway"**.
+
+---
+
+### 📦 Method 2: GitHub Releases & Actions Artifacts
+If you prefer downloading from GitHub's automated CI/CD release builds:
+1. Go to the repository's **[Releases](https://github.com/krishnagarg-2004/Mediadock/releases)** or **[Actions](https://github.com/krishnagarg-2004/Mediadock/actions)** tab.
+2. Select the latest build workflow and download **`MediaDock-Windows-x64`**.
+3. Unzip and run **`MediaDock.exe`**.
+
+---
+
+### 💻 Method 3: Run from Source (For Developers)
+If you have Python installed and want to run or modify the code directly:
+```bash
+# 1. Clone the repository
+git clone https://github.com/krishnagarg-2004/Mediadock.git
+cd Mediadock
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Launch MediaDock
+python src/main.py
+```
+
+---
+
 ## Key Features
 
 - **Universal Windows Media Control**: Works automatically with any player that supports Windows Global System Media Transport Controls (GSMTC), with quick switching when multiple media apps are open.
@@ -122,6 +168,7 @@ python -m src.main
 Mediadock/
 ├── .github/workflows/   # Automated CI/CD test and release pipeline (release.yml)
 ├── assets/icons/        # SVG icons for transport controls, volume, pin, settings & players
+├── bin/                 # Pre-built standalone Windows executable (MediaDock.exe)
 ├── docs/                # Detailed technical architecture & user operation guides
 ├── installer/           # Inno Setup 6 installer specification (installer.iss)
 ├── scripts/build.py     # PyInstaller packaging & Inno Setup build pipeline -> dist/
@@ -131,7 +178,7 @@ Mediadock/
 │   ├── ui/              # Hybrid notch/oval MainWindow, lyrics drawer, SettingsDialog, SystemTray, Hotkeys
 │   ├── utils/           # Windows HKCU Run startup registry helper
 │   └── main.py          # App entrypoint, single-instance guard & tray bootstrap
-├── tests/               # 337 unit & integration tests across 36 test modules
+├── tests/               # 339 unit & integration tests across 36 test modules
 ├── MediaDock.spec       # PyInstaller executable specification
 └── requirements.txt     # Python runtime & build dependencies
 ```
