@@ -10,18 +10,18 @@ You can get and run MediaDock using any of the three methods below. **Method 1 i
 
 ### 🌟 Method 1: Direct Windows Installer Download (Recommended)
 > [!TIP]
-> **No Python, dependencies, or command-line setup required!**  
-> Everything MediaDock needs to run is bundled inside the Windows Setup Wizard.
+> **No Python, dependencies, command-line tools, or Administrator rights required!**  
+> Everything MediaDock needs to run on Windows 10 / 11 (64-bit) is bundled inside **`MediaDock-Setup.exe`**.
 
 1. **Download and run the installer directly**:  
    💿 **[Download MediaDock-Setup.exe (Windows Installer)](https://github.com/krishnagarg-2004/Mediadock/raw/main/bin/MediaDock-Setup.exe)** *(located in [`bin/`](bin/))*
-2. Run **`MediaDock-Setup.exe`** to install MediaDock cleanly with Start Menu shortcuts, optional Desktop icon, Windows startup integration, and an uninstaller.
+2. Run **`MediaDock-Setup.exe`** to install MediaDock cleanly with Start Menu shortcuts, optional Desktop icon, Windows startup integration, and a standard Windows uninstaller.
 3. Start playing any music or video (Spotify, YouTube, VLC, Apple Music), and the notch will smoothly appear at the top of your screen.
 
 > [!NOTE]
-> **Windows SmartScreen Note**:  
-> Since this is a custom-built open-source executable without a paid enterprise digital certificate, Windows Defender SmartScreen may display a blue *"Windows protected your PC"* prompt on the first run.  
-> Simply click **"More info"** ➔ **"Run anyway"**.
+> **Important First-Run Notes for Users**:
+> - **Windows SmartScreen**: Because MediaDock is an unsigned indie/open-source app, Windows may show *"Windows protected your PC"* the first time you open `MediaDock-Setup.exe` — simply click **"More info"** ➔ **"Run anyway"**.
+> - **Equalizer APO (Optional)**: Media controls, volume, synchronized lyrics, and the live audio visualizer all work immediately out of the box; only the optional system-wide **`+12 dB` EQ booster** prompts for permission if you choose to enable it.
 
 ---
 
@@ -51,7 +51,7 @@ python src/main.py
 
 ## Key Features
 
-- **Universal Windows Media Control**: Works automatically with any player that supports Windows Global System Media Transport Controls (GSMTC), with quick switching when multiple media apps are open.
+- **Universal Windows Media Control**: Works automatically with any player that supports Windows Global System Media Transport Controls (GSMTC), with quick switching when multiple media apps are open, browser/streaming ad title filtering, and automatic wake-from-sleep session refresh.
 - **Hybrid Top-Center Design**:
   - **Collapsed Notch (`220 × 34` px)**: Sits flush against the top edge of your screen (`y = 0`) with curved bezel ears, rounded mini artwork or app icon, track title, 3-bar audio pulse, and system 12h/24h clock (adhering automatically to your Windows date/time locale).
   - **Expanded Oval Card (`410 × 178` px)**: Smoothly drops into a floating rounded card (`y = 12`) with album artwork, ambient color glow, playback controls (Shuffle, Previous, Play/Pause, Next), dedicated mute toggle & sharp triangular volume slant, Pin lock, Settings action, interactive progress scrub bar, and live **Synchronized Lyrics** (`410 × 216` px).
