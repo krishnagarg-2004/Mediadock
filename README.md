@@ -8,18 +8,15 @@
 
 You can get and run MediaDock using any of the three methods below. **Method 1 is strongly recommended for everyday users**:
 
-### 🌟 Method 1: Direct Download & Install (Recommended)
+### 🌟 Method 1: Direct Windows Installer Download (Recommended)
 > [!TIP]
 > **No Python, dependencies, or command-line setup required!**  
-> Everything MediaDock needs to run is bundled inside the installer and standalone executable.
+> Everything MediaDock needs to run is bundled inside the Windows Setup Wizard.
 
-1. **Choose how you want to run MediaDock**:
-   - **💿 [Download MediaDock-Setup.exe (Windows Installer — Recommended)](https://github.com/krishnagarg-2004/Mediadock/raw/main/bin/MediaDock-Setup.exe)**  
-     Run the setup wizard to install MediaDock cleanly with Start Menu shortcuts, optional Desktop icon, Windows startup integration, and an uninstaller.
-   - **⚡ [Download MediaDock.exe (Portable Standalone App)](https://github.com/krishnagarg-2004/Mediadock/raw/main/bin/MediaDock.exe)**  
-     No installation needed — download this single file and double-click to run from anywhere.
-   *(Both files are stored in the [`bin/`](bin/) folder.)*
-2. Start playing any music or video (Spotify, YouTube, VLC, Apple Music), and the notch will smoothly appear at the top of your screen.
+1. **Download and run the installer directly**:  
+   💿 **[Download MediaDock-Setup.exe (Windows Installer)](https://github.com/krishnagarg-2004/Mediadock/raw/main/bin/MediaDock-Setup.exe)** *(located in [`bin/`](bin/))*
+2. Run **`MediaDock-Setup.exe`** to install MediaDock cleanly with Start Menu shortcuts, optional Desktop icon, Windows startup integration, and an uninstaller.
+3. Start playing any music or video (Spotify, YouTube, VLC, Apple Music), and the notch will smoothly appear at the top of your screen.
 
 > [!NOTE]
 > **Windows SmartScreen Note**:  
@@ -145,7 +142,7 @@ python -m src.main
 ```
 
 ### Run Tests & Build `.exe`
-- **Run full automated test suite (341 tests)**:
+- **Run full automated test suite (342 tests)**:
   ```cmd
   .venv\Scripts\python.exe -m unittest discover -s tests
   ```
@@ -170,7 +167,7 @@ python -m src.main
 Mediadock/
 ├── .github/workflows/   # Automated CI/CD test and release pipeline (release.yml)
 ├── assets/icons/        # SVG icons for transport controls, volume, pin, settings & players
-├── bin/                 # Pre-built Windows Installer (MediaDock-Setup.exe) & portable app (MediaDock.exe)
+├── bin/                 # Pre-built Windows Installer (MediaDock-Setup.exe)
 ├── docs/                # Detailed technical architecture & user operation guides
 ├── installer/           # Inno Setup 6 installer specification (installer.iss)
 ├── scripts/build.py     # PyInstaller packaging & Inno Setup build pipeline -> dist/
@@ -180,7 +177,7 @@ Mediadock/
 │   ├── ui/              # Hybrid notch/oval MainWindow, lyrics drawer, SettingsDialog, SystemTray, Hotkeys
 │   ├── utils/           # Windows HKCU Run startup registry helper
 │   └── main.py          # App entrypoint, single-instance guard & tray bootstrap
-├── tests/               # 341 unit & integration tests across 36 test modules
+├── tests/               # 342 unit & integration tests across 36 test modules
 ├── MediaDock.spec       # PyInstaller executable specification
 └── requirements.txt     # Python runtime & build dependencies
 ```
@@ -206,7 +203,7 @@ How the built-in **Check for Updates** button (**Settings → About**) works and
   git tag v1.0.1
   git push origin v1.0.1
   ```
-- **Bump the Version String First**: Before tagging and rebuilding for a new release, update `current_version="1.0.0"` in `src/ui/settings_dialog.py` (`_check_for_updates()`) to match the new tag (e.g., `"1.0.1"`), and rebuild `bin/MediaDock.exe` and `bin/MediaDock-Setup.exe` so direct downloads stay in sync.
+- **Bump the Version String First**: Before tagging and rebuilding for a new release, update `current_version="1.0.0"` in `src/ui/settings_dialog.py` (`_check_for_updates()`) to match the new tag (e.g., `"1.0.1"`), and update `bin/MediaDock-Setup.exe` so direct downloads stay in sync.
 
 ---
 

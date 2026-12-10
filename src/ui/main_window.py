@@ -343,13 +343,18 @@ class MainWindow(FramelessWindow):
                 self._collapse_timer.stop()
 
             # Ensure lyrics label is correctly staged for expanded card
-            if self._settings_manager.get_lyrics_enabled() and self._lyrics_provider.has_synced_lyrics():
-                elapsed_ms = int((time.monotonic() - self._last_position_update_time) * 1000) if self._current_status == PlaybackStatus.PLAYING else 0
-                cur_pos = max(0, self._last_position_ms + elapsed_ms)
-                if self._duration_ms > 0:
-                    cur_pos = min(self._duration_ms, cur_pos)
-                lyric = self._lyrics_provider.get_current_lyric(cur_pos)
-                self.lyrics_label.setText(f"♪ {lyric}" if lyric else "♪  ♫  ♪")
+            cur_title = str(self.title_label.text() or "").strip()
+            has_active_track = bool(cur_title and cur_title not in ("MediaDock", "No Media Playing"))
+            if self._settings_manager.get_lyrics_enabled() and has_active_track:
+                if self._lyrics_provider.has_synced_lyrics():
+                    elapsed_ms = int((time.monotonic() - self._last_position_update_time) * 1000) if self._current_status == PlaybackStatus.PLAYING else 0
+                    cur_pos = max(0, self._last_position_ms + elapsed_ms)
+                    if self._duration_ms > 0:
+                        cur_pos = min(self._duration_ms, cur_pos)
+                    lyric = self._lyrics_provider.get_current_lyric(cur_pos)
+                    self.lyrics_label.setText(f"♪ {lyric}" if lyric else "♪  ♫  ♪")
+                else:
+                    self.lyrics_label.setText("♪  ♫  ♪")
                 self.lyrics_label.show()
             else:
                 self.lyrics_label.hide()
@@ -976,44 +981,59 @@ class MainWindow(FramelessWindow):
 
         icon_btn_qss = get_desknotch_icon_button_stylesheet()
 
-        # Transparent button stylesheet with zero circular hover artifact
-        transport_btn_qss = (
-            "QPushButton {"
-            "  background-color: transparent;"
-            "  border: none;"
-            "  padding: 0px;"
-            "}"
-            "QPushButton:hover {"
-            "  background-color: transparent;"
-            "}"
-            "QPushButton:pressed {"
-            "  background-color: transparent;"
-            "}"
-        )
+        # Tactile frosted circular pill stylesheet for transport & utility buttons
+        def _make_transport_btn_qss(radius: int) -> str:
+            return (
+                "QPushButton {"
+                "  background-color: rgba(255, 255, 255, 0.08);"
+                "  border: 1px solid rgba(255, 255, 255, 0.14);"
+                f"  border-radius: {radius}px;"
+                "  padding: 0px;"
+                "}"
+                "QPushButton:hover {"
+                "  background-color: rgba(255, 255, 255, 0.20);"
+                "  border: 1px solid rgba(255, 255, 255, 0.34);"
+                "}"
+                "QPushButton:pressed {"
+                "  background-color: rgba(255, 255, 255, 0.30);"
+                "  border: 1px solid rgba(255, 255, 255, 0.45);"
+                "}"
+                "QPushButton:disabled {"
+                "  background-color: rgba(255, 255, 255, 0.03);"
+                "  border: 1px solid rgba(255, 255, 255, 0.06);"
+                "}"
+            )
+
+        transport_btn_qss = _make_transport_btn_qss(13)
+        small_transport_btn_qss = _make_transport_btn_qss(11)
         play_btn_qss = (
             "QPushButton {"
             "  background-color: #FFFFFF;"
-            "  border: none;"
+            "  border: 2px solid rgba(255, 255, 255, 0.15);"
             "  border-radius: 16px;"
             "  padding: 0px;"
             "}"
             "QPushButton:hover {"
             "  background-color: #FFFFFF;"
+            "  border: 2px solid rgba(255, 255, 255, 0.55);"
             "}"
             "QPushButton:pressed {"
-            "  background-color: #E2E2E2;"
+            "  background-color: #DCE2EC;"
+            "  border: 2px solid rgba(255, 255, 255, 0.70);"
             "}"
         )
 
         self.btn_prev = QPushButton(self._media_tile_frame)
         self.btn_prev.setFixedSize(26, 26)
+        self.btn_prev.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_prev.setToolTip("Previous Track")
         self.btn_prev.setStyleSheet(transport_btn_qss)
-        self.btn_prev.setIcon(get_svg_icon("previous", 14, QColor("#E0E0E0")))
+        self.btn_prev.setIcon(get_svg_icon("previous", 13, FROST_WHITE_ACTIVE))
         self.btn_prev.clicked.connect(self._on_btn_prev_clicked)
 
         self.btn_play_pause = QPushButton(self._media_tile_frame)
         self.btn_play_pause.setFixedSize(32, 32)
+        self.btn_play_pause.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_play_pause.setToolTip("Play / Pause")
         self.btn_play_pause.setStyleSheet(play_btn_qss)
         self.btn_play_pause.setIcon(get_svg_icon("play", 16, QColor("#000000")))
@@ -1021,35 +1041,38 @@ class MainWindow(FramelessWindow):
 
         self.btn_next = QPushButton(self._media_tile_frame)
         self.btn_next.setFixedSize(26, 26)
+        self.btn_next.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_next.setToolTip("Next Track")
         self.btn_next.setStyleSheet(transport_btn_qss)
-        self.btn_next.setIcon(get_svg_icon("next", 14, QColor("#E0E0E0")))
+        self.btn_next.setIcon(get_svg_icon("next", 13, FROST_WHITE_ACTIVE))
         self.btn_next.clicked.connect(self._on_btn_next_clicked)
 
         # Shuffle & Repeat Toggles
         self.btn_shuffle = QPushButton(self._media_tile_frame)
         self.btn_shuffle.setFixedSize(22, 22)
+        self.btn_shuffle.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_shuffle.setCheckable(True)
         self.btn_shuffle.setToolTip("Shuffle: Off")
-        self.btn_shuffle.setStyleSheet(transport_btn_qss)
-        self.btn_shuffle.setIcon(get_svg_icon("shuffle", 12, QColor(255, 255, 255, 165)))
+        self.btn_shuffle.setStyleSheet(small_transport_btn_qss)
+        self.btn_shuffle.setIcon(get_svg_icon("shuffle", 12, FROST_WHITE_MUTED))
         self.btn_shuffle.clicked.connect(self._on_btn_shuffle_clicked)
 
         self.btn_repeat = QPushButton(self._media_tile_frame)
         self.btn_repeat.setFixedSize(22, 22)
+        self.btn_repeat.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_repeat.setCheckable(True)
         self.btn_repeat.setToolTip("Repeat: Off")
-        self.btn_repeat.setStyleSheet(transport_btn_qss)
+        self.btn_repeat.setStyleSheet(small_transport_btn_qss)
         self.btn_repeat.setIcon(get_svg_icon("repeat", 12, FROST_WHITE_MUTED))
         self.btn_repeat.clicked.connect(self._on_btn_repeat_clicked)
         self.btn_repeat.hide()
 
-        # Speaker mute button matching shuffle button styling (22x22, clean borderless)
+        # Speaker mute button matching shuffle button styling (22x22, frosted circular pill)
         self.btn_mute = QPushButton(self._media_tile_frame)
         self.btn_mute.setFixedSize(22, 22)
         self.btn_mute.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_mute.setStyleSheet(transport_btn_qss)
-        self.btn_mute.setIcon(get_svg_icon("volume", 13, QColor("#FFFFFF")))
+        self.btn_mute.setStyleSheet(small_transport_btn_qss)
+        self.btn_mute.setIcon(get_svg_icon("volume", 13, FROST_WHITE_ACTIVE))
         self.btn_mute.setToolTip("Mute / Unmute Computer Audio")
         self.btn_mute.clicked.connect(self._on_btn_mute_clicked)
 
@@ -1110,6 +1133,7 @@ class MainWindow(FramelessWindow):
         # DeskNotch Action Dock Buttons (Pin/Lock & Settings)
         self.btn_pin = QPushButton(self._expanded_widget)
         self.btn_pin.setFixedSize(22, 22)
+        self.btn_pin.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_pin.setCheckable(True)
         self.btn_pin.setToolTip("Pin Notch Open")
         self.btn_pin.setStyleSheet(get_desknotch_icon_button_stylesheet())
@@ -1118,6 +1142,7 @@ class MainWindow(FramelessWindow):
 
         self.btn_settings = QPushButton(self._expanded_widget)
         self.btn_settings.setFixedSize(22, 22)
+        self.btn_settings.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_settings.setToolTip("Settings")
         self.btn_settings.setStyleSheet(get_desknotch_icon_button_stylesheet())
         self.btn_settings.setIcon(get_svg_icon("settings", 12, FROST_WHITE_ACTIVE))
@@ -1349,14 +1374,16 @@ class MainWindow(FramelessWindow):
 
         # Update synchronized lyrics preview line in dedicated full-width strip
         was_hidden = self.lyrics_label.isHidden()
-        if self._settings_manager.get_lyrics_enabled():
+        cur_title = str(self.title_label.text() or "").strip()
+        has_active_track = bool(cur_title and cur_title not in ("MediaDock", "No Media Playing"))
+        if self._settings_manager.get_lyrics_enabled() and has_active_track:
             if self._lyrics_provider.has_synced_lyrics():
                 lyric = self._lyrics_provider.get_current_lyric(current_pos_ms)
                 self.lyrics_label.setText(f"♪ {lyric}" if lyric else "♪  ♫  ♪")
-                if self._state == DynamicIslandState.EXPANDED:
-                    self.lyrics_label.show()
-                else:
-                    self.lyrics_label.hide()
+            else:
+                self.lyrics_label.setText("♪  ♫  ♪")
+            if self._state == DynamicIslandState.EXPANDED:
+                self.lyrics_label.show()
             else:
                 self.lyrics_label.hide()
         else:
@@ -1382,6 +1409,7 @@ class MainWindow(FramelessWindow):
             return
 
         was_hidden = self.lyrics_label.isHidden()
+        has_active_track = bool(cur_title and cur_title not in ("MediaDock", "No Media Playing"))
         if has_lyrics:
             elapsed_ms = int((time.monotonic() - self._last_position_update_time) * 1000) if self._current_status == PlaybackStatus.PLAYING else 0
             current_pos_ms = max(0, self._last_position_ms + elapsed_ms)
@@ -1389,6 +1417,10 @@ class MainWindow(FramelessWindow):
                 current_pos_ms = min(self._duration_ms, current_pos_ms)
             lyric = self._lyrics_provider.get_current_lyric(current_pos_ms)
             self.lyrics_label.setText(f"♪ {lyric}" if lyric else "♪  ♫  ♪")
+            if self._state == DynamicIslandState.EXPANDED:
+                self.lyrics_label.show()
+        elif has_active_track:
+            self.lyrics_label.setText("♪  ♫  ♪")
             if self._state == DynamicIslandState.EXPANDED:
                 self.lyrics_label.show()
         else:
@@ -1456,10 +1488,16 @@ class MainWindow(FramelessWindow):
                     self._artwork_resolver.resolve_artwork_async(track.title, track.artist)
 
         track_sig = (str(track.title or ""), str(track.artist or ""))
+        has_active_track = bool(track and track.title and track.title != "No Media Playing")
         if track_sig != self._last_lyric_track_sig:
             self._last_lyric_track_sig = track_sig
-            self.lyrics_label.clear()
-            self.lyrics_label.hide()
+            if self._settings_manager.get_lyrics_enabled() and has_active_track:
+                self.lyrics_label.setText("♪  ♫  ♪")
+                if self._state == DynamicIslandState.EXPANDED:
+                    self.lyrics_label.show()
+            else:
+                self.lyrics_label.clear()
+                self.lyrics_label.hide()
             self._sync_expanded_geometry()
             if hasattr(self, "_lyrics_drawer") and self._lyrics_drawer and self._lyrics_drawer.isVisible():
                 self._lyrics_drawer.set_lyrics([], str(track.title or ""))

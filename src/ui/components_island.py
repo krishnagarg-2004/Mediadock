@@ -167,6 +167,7 @@ class CollapsedNotchWidget(QWidget):
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.setFixedSize(220, 34)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
         self._bg_color = COLOR_BG_ISLAND  # #000000 obsidian base
         self._border_color = COLOR_BORDER_ISLAND  # #000000 pure black outer border
         self._appearance = NotchAppearance()
@@ -212,7 +213,7 @@ class CollapsedNotchWidget(QWidget):
         self.clock_label = QLabel(self)
         clock_font = QFont("Segoe UI", 8, QFont.Weight.DemiBold)
         self.clock_label.setFont(clock_font)
-        self.clock_label.setStyleSheet("color: #FFFFFF; font-weight: 600;")
+        self.clock_label.setStyleSheet("color: rgba(244, 246, 249, 0.78); font-weight: 600;")
         self.clock_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
         self.set_playback_status(PlaybackStatus.CLOSED)

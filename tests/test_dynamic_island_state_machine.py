@@ -142,9 +142,10 @@ class TestDynamicIslandStateMachine(unittest.TestCase):
         if self.window._geom_anim.state() == self.window._geom_anim.State.Running:
             self.window._geom_anim.setCurrentTime(180)
 
+        from src.ui.main_window import LYRICS_BAR_EXTRA_HEIGHT
         self.assertEqual(self.window.island_state, DynamicIslandState.EXPANDED)
         self.assertEqual(self.window.width(), EXPANDED_SIZE[0])
-        self.assertEqual(self.window.height(), EXPANDED_SIZE[1])
+        self.assertEqual(self.window.height(), EXPANDED_SIZE[1] + LYRICS_BAR_EXTRA_HEIGHT)
 
     # 5. EXPANDED -> COLLAPSED after inactivity timeout
     def test_expanded_to_collapsed_on_inactivity_timeout(self) -> None:

@@ -197,6 +197,22 @@ class TestMediaDockWindow(unittest.TestCase):
         self.assertTrue(window.lyrics_label.isHidden())
         self.assertEqual(window.height(), EXPANDED_SIZE[1])
 
+    def test_lyrics_strip_stays_visible_with_placeholder_when_track_active(self) -> None:
+        """Verify lyrics strip displays ♪ ♫ ♪ for active tracks even before/without synced lines."""
+        from src.core.models import TrackInfo
+        from src.ui.main_window import DynamicIslandState, EXPANDED_SIZE, LYRICS_BAR_EXTRA_HEIGHT
+
+        window = MainWindow()
+        window.set_state(DynamicIslandState.EXPANDED, animate=False)
+        track = TrackInfo(title="Udte Teer", artist="Some Artist", duration_ms=162000, position_ms=1000)
+        window.on_track_changed(track)
+        window.lyrics_loaded_signal.emit("some artist - udte teer", False)
+        self.app.processEvents()
+
+        self.assertFalse(window.lyrics_label.isHidden())
+        self.assertEqual(window.lyrics_label.text(), "♪  ♫  ♪")
+        self.assertEqual(window.height(), EXPANDED_SIZE[1] + LYRICS_BAR_EXTRA_HEIGHT)
+
 
 if __name__ == "__main__":
     unittest.main()
