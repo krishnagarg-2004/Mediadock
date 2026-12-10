@@ -981,26 +981,23 @@ class MainWindow(FramelessWindow):
 
         icon_btn_qss = get_desknotch_icon_button_stylesheet()
 
-        # Tactile frosted circular pill stylesheet for transport & utility buttons
+        # Smooth borderless frosted circular pill stylesheet for transport & utility buttons
         def _make_transport_btn_qss(radius: int) -> str:
             return (
                 "QPushButton {"
                 "  background-color: rgba(255, 255, 255, 0.08);"
-                "  border: 1px solid rgba(255, 255, 255, 0.14);"
+                "  border: none;"
                 f"  border-radius: {radius}px;"
                 "  padding: 0px;"
                 "}"
                 "QPushButton:hover {"
                 "  background-color: rgba(255, 255, 255, 0.20);"
-                "  border: 1px solid rgba(255, 255, 255, 0.34);"
                 "}"
                 "QPushButton:pressed {"
-                "  background-color: rgba(255, 255, 255, 0.30);"
-                "  border: 1px solid rgba(255, 255, 255, 0.45);"
+                "  background-color: rgba(255, 255, 255, 0.28);"
                 "}"
                 "QPushButton:disabled {"
                 "  background-color: rgba(255, 255, 255, 0.03);"
-                "  border: 1px solid rgba(255, 255, 255, 0.06);"
                 "}"
             )
 
@@ -1009,17 +1006,15 @@ class MainWindow(FramelessWindow):
         play_btn_qss = (
             "QPushButton {"
             "  background-color: #FFFFFF;"
-            "  border: 2px solid rgba(255, 255, 255, 0.15);"
+            "  border: none;"
             "  border-radius: 16px;"
             "  padding: 0px;"
             "}"
             "QPushButton:hover {"
-            "  background-color: #FFFFFF;"
-            "  border: 2px solid rgba(255, 255, 255, 0.55);"
+            "  background-color: #F0F3F8;"
             "}"
             "QPushButton:pressed {"
             "  background-color: #DCE2EC;"
-            "  border: 2px solid rgba(255, 255, 255, 0.70);"
             "}"
         )
 
@@ -1047,53 +1042,60 @@ class MainWindow(FramelessWindow):
         self.btn_next.setIcon(get_svg_icon("next", 13, FROST_WHITE_ACTIVE))
         self.btn_next.clicked.connect(self._on_btn_next_clicked)
 
-        # Shuffle & Repeat Toggles
+        # Shuffle & Repeat Toggles (26x26 matching Prev/Next for unified circular pills)
         self.btn_shuffle = QPushButton(self._media_tile_frame)
-        self.btn_shuffle.setFixedSize(22, 22)
+        self.btn_shuffle.setFixedSize(26, 26)
         self.btn_shuffle.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_shuffle.setCheckable(True)
         self.btn_shuffle.setToolTip("Shuffle: Off")
-        self.btn_shuffle.setStyleSheet(small_transport_btn_qss)
-        self.btn_shuffle.setIcon(get_svg_icon("shuffle", 12, FROST_WHITE_MUTED))
+        self.btn_shuffle.setStyleSheet(transport_btn_qss)
+        self.btn_shuffle.setIcon(get_svg_icon("shuffle", 13, FROST_WHITE_MUTED))
         self.btn_shuffle.clicked.connect(self._on_btn_shuffle_clicked)
 
         self.btn_repeat = QPushButton(self._media_tile_frame)
-        self.btn_repeat.setFixedSize(22, 22)
+        self.btn_repeat.setFixedSize(26, 26)
         self.btn_repeat.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_repeat.setCheckable(True)
         self.btn_repeat.setToolTip("Repeat: Off")
-        self.btn_repeat.setStyleSheet(small_transport_btn_qss)
-        self.btn_repeat.setIcon(get_svg_icon("repeat", 12, FROST_WHITE_MUTED))
+        self.btn_repeat.setStyleSheet(transport_btn_qss)
+        self.btn_repeat.setIcon(get_svg_icon("repeat", 13, FROST_WHITE_MUTED))
         self.btn_repeat.clicked.connect(self._on_btn_repeat_clicked)
         self.btn_repeat.hide()
 
-        # Speaker mute button matching shuffle button styling (22x22, frosted circular pill)
+        # Subtle vertical hairline divider separating playback controls from volume group
+        self._controls_divider = QFrame(self._media_tile_frame)
+        self._controls_divider.setFixedSize(1, 16)
+        self._controls_divider.setStyleSheet("background-color: rgba(255, 255, 255, 0.16); border: none;")
+
+        # Speaker mute button matching circular frosted pill styling (26x26)
         self.btn_mute = QPushButton(self._media_tile_frame)
-        self.btn_mute.setFixedSize(22, 22)
+        self.btn_mute.setFixedSize(26, 26)
         self.btn_mute.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.btn_mute.setStyleSheet(small_transport_btn_qss)
+        self.btn_mute.setStyleSheet(transport_btn_qss)
         self.btn_mute.setIcon(get_svg_icon("volume", 13, FROST_WHITE_ACTIVE))
         self.btn_mute.setToolTip("Mute / Unmute Computer Audio")
         self.btn_mute.clicked.connect(self._on_btn_mute_clicked)
 
         # Polished dynamic VLC-style volume wedge (0 to 100%, synchronized with lyrics accent)
-        self.slider_volume = VolumeWedgeWidget(self._media_tile_frame, initial_value=100, wedge_width=52, wedge_height=14)
+        self.slider_volume = VolumeWedgeWidget(self._media_tile_frame, initial_value=100, wedge_width=48, wedge_height=14)
         self.slider_volume.setToolTip("System Volume")
         self.slider_volume.set_accent_color(self._current_accent)
         self.slider_volume.valueChanged.connect(self._on_volume_slider_changed)
         self.slider_volume.muteToggled.connect(lambda _: self._on_btn_mute_clicked())
 
-        # Equal, harmonious groups: Playback controls left-centered, volume controls comfortably placed with breathing room
+        # Equal, harmonious groups: Playback controls left, subtle hairline divider, volume group right
         controls_layout.addWidget(self.btn_shuffle, 0, Qt.AlignmentFlag.AlignVCenter)
-        controls_layout.addSpacing(6)
+        controls_layout.addSpacing(5)
         controls_layout.addWidget(self.btn_prev, 0, Qt.AlignmentFlag.AlignVCenter)
-        controls_layout.addSpacing(6)
+        controls_layout.addSpacing(5)
         controls_layout.addWidget(self.btn_play_pause, 0, Qt.AlignmentFlag.AlignVCenter)
-        controls_layout.addSpacing(6)
+        controls_layout.addSpacing(5)
         controls_layout.addWidget(self.btn_next, 0, Qt.AlignmentFlag.AlignVCenter)
-        controls_layout.addSpacing(16)
-        controls_layout.addWidget(self.btn_mute, 0, Qt.AlignmentFlag.AlignVCenter)
         controls_layout.addSpacing(8)
+        controls_layout.addWidget(self._controls_divider, 0, Qt.AlignmentFlag.AlignVCenter)
+        controls_layout.addSpacing(8)
+        controls_layout.addWidget(self.btn_mute, 0, Qt.AlignmentFlag.AlignVCenter)
+        controls_layout.addSpacing(6)
         controls_layout.addWidget(self.slider_volume, 0, Qt.AlignmentFlag.AlignVCenter)
         controls_layout.addStretch(1)
 
@@ -1132,7 +1134,7 @@ class MainWindow(FramelessWindow):
 
         # DeskNotch Action Dock Buttons (Pin/Lock & Settings)
         self.btn_pin = QPushButton(self._expanded_widget)
-        self.btn_pin.setFixedSize(22, 22)
+        self.btn_pin.setFixedSize(24, 24)
         self.btn_pin.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_pin.setCheckable(True)
         self.btn_pin.setToolTip("Pin Notch Open")
@@ -1141,18 +1143,31 @@ class MainWindow(FramelessWindow):
         self.btn_pin.toggled.connect(self._on_btn_pin_toggled)
 
         self.btn_settings = QPushButton(self._expanded_widget)
-        self.btn_settings.setFixedSize(22, 22)
+        self.btn_settings.setFixedSize(24, 24)
         self.btn_settings.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_settings.setToolTip("Settings")
         self.btn_settings.setStyleSheet(get_desknotch_icon_button_stylesheet())
         self.btn_settings.setIcon(get_svg_icon("settings", 12, FROST_WHITE_ACTIVE))
         self.btn_settings.clicked.connect(lambda: self.open_settings_requested.emit())
 
-        progress_layout.addWidget(self.lbl_position)
-        progress_layout.addWidget(self.progress_slider)
-        progress_layout.addWidget(self.lbl_duration)
-        progress_layout.addWidget(self.btn_pin)
-        progress_layout.addWidget(self.btn_settings)
+        # Scrub slider stacked cleanly above position/duration timestamps, with Pin & Settings on the right
+        scrub_col = QVBoxLayout()
+        scrub_col.setContentsMargins(0, 0, 0, 0)
+        scrub_col.setSpacing(1)
+        scrub_col.addWidget(self.progress_slider)
+
+        time_row = QHBoxLayout()
+        time_row.setContentsMargins(2, 0, 2, 0)
+        time_row.setSpacing(0)
+        time_row.addWidget(self.lbl_position)
+        time_row.addStretch(1)
+        time_row.addWidget(self.lbl_duration)
+        scrub_col.addLayout(time_row)
+
+        progress_layout.addLayout(scrub_col, 1)
+        progress_layout.addSpacing(6)
+        progress_layout.addWidget(self.btn_pin, 0, Qt.AlignmentFlag.AlignVCenter)
+        progress_layout.addWidget(self.btn_settings, 0, Qt.AlignmentFlag.AlignVCenter)
 
         expanded_layout.addWidget(self._media_tile_frame)
         expanded_layout.addWidget(self.lyrics_label)

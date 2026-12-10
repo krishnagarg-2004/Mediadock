@@ -245,32 +245,28 @@ def get_desknotch_play_button_stylesheet() -> str:
 
 
 def get_desknotch_icon_button_stylesheet() -> str:
-    """Return QSS for tactile frosted DeskNotch circular dock & utility buttons."""
+    """Return QSS for smooth borderless DeskNotch circular dock & utility buttons."""
     return (
         "QPushButton {"
         "  background-color: rgba(255, 255, 255, 0.08);"
         "  color: rgba(244, 246, 249, 0.90);"
-        "  border: 1px solid rgba(255, 255, 255, 0.14);"
-        "  border-radius: 11px;"
+        "  border: none;"
+        "  border-radius: 12px;"
         "  padding: 0px;"
         "}"
         "QPushButton:hover {"
         "  background-color: rgba(255, 255, 255, 0.20);"
         "  color: #FFFFFF;"
-        "  border: 1px solid rgba(255, 255, 255, 0.34);"
         "}"
         "QPushButton:pressed {"
-        "  background-color: rgba(255, 255, 255, 0.30);"
-        "  border: 1px solid rgba(255, 255, 255, 0.45);"
+        "  background-color: rgba(255, 255, 255, 0.28);"
         "}"
         "QPushButton:checked {"
-        "  background-color: rgba(244, 246, 249, 0.22);"
+        "  background-color: rgba(244, 246, 249, 0.24);"
         "  color: #FFFFFF;"
-        "  border: 1px solid rgba(244, 246, 249, 0.42);"
         "}"
         "QPushButton:checked:hover {"
-        "  background-color: rgba(244, 246, 249, 0.30);"
-        "  border: 1px solid rgba(244, 246, 249, 0.55);"
+        "  background-color: rgba(244, 246, 249, 0.32);"
         "}"
     )
 
