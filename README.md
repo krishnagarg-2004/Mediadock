@@ -192,6 +192,22 @@ Mediadock/
 
 ---
 
+## Developer Discretion (Release & Update Checklist)
+
+How the built-in **Check for Updates** button (**Settings → About**) works and what to remember before publishing a new version:
+
+- **How Update Checking Works**: Clicking **Check for Updates** queries `https://api.github.com/repos/krishnagarg-2004/Mediadock/releases/latest` online:
+  - When no GitHub Releases are published yet (`404`), it safely shows `✓ MediaDock is up to date (v1.0.0).`
+  - When a newer tagged Release exists (e.g., `v1.0.1`), it shows **`Update v1.0.1 available! Download`** with a clickable link to the GitHub Release page (it notifies and links; it does not silently auto-overwrite the `.exe`).
+- **Normal Commits Do Not Trigger Updates**: Pushing regular commits to `main` will **not** publish a release or trigger the in-app update prompt. To publish an official release via [`.github/workflows/release.yml`](.github/workflows/release.yml), push a version tag:
+  ```powershell
+  git tag v1.0.1
+  git push origin v1.0.1
+  ```
+- **Bump the Version String First**: Before tagging and rebuilding `MediaDock.exe` for a new release, update `current_version="1.0.0"` in `src/ui/settings_dialog.py` (`_check_for_updates()`) to match the new tag (e.g., `"1.0.1"`), and rebuild `bin/MediaDock.exe` so direct downloads stay in sync.
+
+---
+
 ## Contact & Support
 
 For suggestions, feedback, questions, or to report an issue:
