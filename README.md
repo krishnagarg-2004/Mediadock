@@ -14,7 +14,9 @@ You can get and run MediaDock using any of the three methods below. **Method 1 i
 > You do **not** need Python, dependencies, command-line tools, or any installation setup. Everything MediaDock needs to run is bundled directly inside this single executable file.
 
 1. **Download directly from this repository**:  
-   👉 **[Download MediaDock.exe](bin/MediaDock.exe?raw=true)** *(or grab it from the [`bin/`](bin/) folder)*
+   👉 **[Download MediaDock.exe](bin/MediaDock.exe?raw=true)** *(Portable standalone app — recommended)*  
+   💿 **[Download MediaDock-Setup.exe](bin/MediaDock-Setup.exe?raw=true)** *(Optional traditional Windows Setup Wizard with Start Menu & startup shortcuts)*  
+   *(Both are also inside the [`bin/`](bin/) folder)*
 2. Move **`MediaDock.exe`** wherever you like (e.g. your Desktop or Applications folder).
 3. Double-click **`MediaDock.exe`** to run!
 4. Start playing any music or video (Spotify, YouTube, VLC, Apple Music), and the notch will smoothly appear at the top of your screen.
@@ -178,7 +180,7 @@ Mediadock/
 │   ├── ui/              # Hybrid notch/oval MainWindow, lyrics drawer, SettingsDialog, SystemTray, Hotkeys
 │   ├── utils/           # Windows HKCU Run startup registry helper
 │   └── main.py          # App entrypoint, single-instance guard & tray bootstrap
-├── tests/               # 339 unit & integration tests across 36 test modules
+├── tests/               # 341 unit & integration tests across 36 test modules
 ├── MediaDock.spec       # PyInstaller executable specification
 └── requirements.txt     # Python runtime & build dependencies
 ```

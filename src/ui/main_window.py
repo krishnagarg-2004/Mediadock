@@ -1654,3 +1654,26 @@ class MainWindow(FramelessWindow):
         toggle_action.triggered.connect(self.toggle_dynamic_island_visibility)
         menu.addAction(toggle_action)
         menu.exec(event.globalPos())
+
+    def nativeEvent(self, eventType, message):
+        """Intercept Windows WM_POWERBROADCAST wake events to refresh media sessions after sleep."""
+        if sys.platform == "win32" and message is not None:
+            try:
+                from src.ui.hotkeys import MSG
+                WM_POWERBROADCAST = 0x0218
+                PBT_APMRESUMESUSPEND = 0x0007
+                PBT_APMRESUMEAUTOMATIC = 0x0012
+                msg = MSG.from_address(int(message))
+                if msg.message == WM_POWERBROADCAST and int(msg.wParam) in (
+                    PBT_APMRESUMESUSPEND,
+                    PBT_APMRESUMEAUTOMATIC,
+                ):
+                    self._on_system_power_resume()
+            except Exception:
+                pass
+        return super().nativeEvent(eventType, message)
+
+    def _on_system_power_resume(self) -> None:
+        """Re-query active media sessions shortly after Windows wakes from sleep/Modern Standby."""
+        if self._media_core is not None:
+            QTimer.singleShot(500, self._media_core.refresh_sessions)

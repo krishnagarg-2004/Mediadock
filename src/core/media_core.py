@@ -158,6 +158,14 @@ class MediaCore(QObject):
             logger.error("Error getting available sessions: %s", e)
             return []
 
+    def refresh_sessions(self) -> None:
+        """Request provider to re-evaluate active media sessions (e.g. after system wake)."""
+        try:
+            if hasattr(self._provider, "refresh_sessions"):
+                self._provider.refresh_sessions()
+        except Exception as e:
+            logger.error("Error refreshing media sessions: %s", e)
+
     def get_active_session_info(self) -> Optional[MediaSessionInfo]:
         """Return currently active MediaSessionInfo or None."""
         try:

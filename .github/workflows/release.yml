@@ -59,14 +59,18 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MediaDock-Windows-x64
-          path: dist/MediaDock.exe
-          if-no-files-found: error
+          path: |
+            dist/MediaDock.exe
+            dist/MediaDock-Setup.exe
+          if-no-files-found: warn
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/MediaDock.exe
+          files: |
+            dist/MediaDock.exe
+            dist/MediaDock-Setup.exe
           generate_release_notes: true
           draft: false
           prerelease: false

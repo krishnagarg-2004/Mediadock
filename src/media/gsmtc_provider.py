@@ -1,6 +1,7 @@
 """Windows GSMTC (Global System Media Transport Controls) media provider implementation."""
 
 import os
+import re
 import asyncio
 import logging
 import threading
@@ -28,6 +29,47 @@ logger = logging.getLogger(__name__)
 TrackCallback = Callable[[TrackInfo], None]
 StatusCallback = Callable[[PlaybackStatus], None]
 SessionAvailabilityCallback = Callable[[bool], None]
+
+_BROWSER_APP_TOKENS = ("chrome", "msedge", "edge", "firefox", "brave", "opera", "vivaldi")
+_EXACT_AD_TITLES = {
+    "advertisement",
+    "sponsored",
+    "ad",
+    "skip ad",
+    "skip ads",
+    "video will play after ad",
+    "video will play after the ad",
+}
+_AD_TITLE_PATTERNS = (
+    re.compile(r"^ad\s*\d+\s+of\s+\d+\b", re.IGNORECASE),
+    re.compile(r"^advertisement\b", re.IGNORECASE),
+    re.compile(r"(?:^|\s)(?:\[ad\]|\(ad\))\s*$", re.IGNORECASE),
+    re.compile(r"\bsponsored\s+video\s*$", re.IGNORECASE),
+)
+
+
+def is_ad_metadata(title: str, artist: str = "", app_id: str = "") -> bool:
+    """Return True when SMTC metadata clearly represents a browser/streaming advertisement."""
+    clean_title = (title or "").strip()
+    if not clean_title:
+        return False
+
+    lower_title = clean_title.lower()
+    lower_artist = (artist or "").strip().lower()
+    lower_app = (app_id or "").strip().lower()
+
+    # Exact generic ad placeholders (browsers and free-tier streaming apps)
+    if lower_title in _EXACT_AD_TITLES:
+        return True
+
+    # Browser-specific structured ad patterns (e.g. "Ad 1 of 2", "Sponsored Video")
+    is_browser = any(tok in lower_app for tok in _BROWSER_APP_TOKENS)
+    if is_browser or lower_artist in ("advertisement", "sponsored"):
+        for pat in _AD_TITLE_PATTERNS:
+            if pat.search(clean_title):
+                return True
+
+    return False
 
 
 class GSMTCProvider(BaseMediaProvider):
@@ -669,6 +711,10 @@ class GSMTCProvider(BaseMediaProvider):
         album = getattr(props, "album_title", "") or ""
         app_id = getattr(session, "source_app_user_model_id", "") or "Unknown"
 
+        if is_ad_metadata(title, artist, app_id):
+            logger.debug("Ignoring probable advertisement metadata: %r (%s)", title, app_id)
+            return
+
         duration_ms = 0
         position_ms = 0
         try:
@@ -867,6 +913,10 @@ class GSMTCProvider(BaseMediaProvider):
         )
 
     # --- WinRT Event Handler Wrappers ---
+
+    def refresh_sessions(self) -> None:
+        """Schedule an immediate re-evaluation of active GSMTC sessions (e.g. after system wake)."""
+        self._schedule_coroutine(self._evaluate_current_session())
 
     def _on_current_session_changed_winrt(self, sender, args) -> None:
         """Handler for WinRT CurrentSessionChanged event."""

@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, AsyncMock, patch
 
 from src.core.models import TrackInfo, PlaybackStatus
 from src.media.base_provider import BaseMediaProvider
-from src.media.gsmtc_provider import GSMTCProvider
+from src.media.gsmtc_provider import GSMTCProvider, is_ad_metadata
 
 
 class TestGSMTCProvider(unittest.TestCase):
@@ -365,6 +365,28 @@ class TestGSMTCProvider(unittest.TestCase):
             loop.call_soon_threadsafe(loop.stop)
             loop_thread.join(timeout=2.0)
             loop.close()
+
+    def test_is_ad_metadata_filters_ads_without_false_positives(self) -> None:
+        """Verify browser/streaming ad metadata is filtered while real songs pass."""
+        self.assertTrue(is_ad_metadata("Advertisement", "Spotify", "Spotify.exe"))
+        self.assertTrue(is_ad_metadata("Ad 1 of 2", "YouTube", "chrome.exe"))
+        self.assertTrue(is_ad_metadata("Sponsored", "", "msedge.exe"))
+        self.assertTrue(is_ad_metadata("Cool Product [Ad]", "YouTube", "chrome.exe"))
+
+        # Real songs with 'ad' substrings must NOT be blocked
+        self.assertFalse(is_ad_metadata("Someone Like You", "Adele", "Spotify.exe"))
+        self.assertFalse(is_ad_metadata("Sad!", "XXXTENTACION", "chrome.exe"))
+        self.assertFalse(is_ad_metadata("Radioactive", "Imagine Dragons", "chrome.exe"))
+        self.assertFalse(is_ad_metadata("Bad Guy", "Billie Eilish", "msedge.exe"))
+
+    def test_refresh_sessions_schedules_evaluation(self) -> None:
+        """Verify refresh_sessions triggers _evaluate_current_session when listening."""
+        provider = GSMTCProvider()
+        with patch.object(provider, "_schedule_coroutine") as mock_sched:
+            with patch.object(provider, "_evaluate_current_session", new=MagicMock(return_value="coro")) as mock_eval:
+                provider.refresh_sessions()
+                mock_eval.assert_called_once()
+                mock_sched.assert_called_once_with("coro")
 
 
 if __name__ == "__main__":
