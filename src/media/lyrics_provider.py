@@ -4,6 +4,7 @@ import json
 import logging
 import re
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -88,6 +89,8 @@ class LyricsLine:
 class LyricsProvider:
     """Asynchronous, thread-safe synchronized lyrics provider backed by LRCLIB with search fallback."""
 
+    _lrclib_backoff_until: float = 0.0
+
     def __init__(
         self,
         on_lyrics_loaded: Optional[Callable[[str, bool], None]] = None,
@@ -98,6 +101,7 @@ class LyricsProvider:
         self._plain_lyrics: Optional[str] = None
         self._current_fetch_id: int = 0
         self._on_lyrics_loaded: Optional[Callable[[str, bool], None]] = on_lyrics_loaded
+        self._lrclib_unreachable_until: float = 0.0
 
     def set_lyrics_loaded_callback(
         self,
@@ -176,10 +180,11 @@ class LyricsProvider:
                 return
 
         # --- Tier 1: Exact /api/get with raw metadata ---
-        synced_text, plain_text = self._try_api_get(title, artist, duration_sec)
+        if time.monotonic() >= LyricsProvider._lrclib_backoff_until:
+            synced_text, plain_text = self._try_api_get(title, artist, duration_sec)
 
         # --- Tier 2: Sanitized /api/get if raw failed or had no synced lyrics ---
-        if not synced_text and (clean_title != title or clean_artist != artist):
+        if not synced_text and (clean_title != title or clean_artist != artist) and time.monotonic() >= LyricsProvider._lrclib_backoff_until:
             with self._lock:
                 if self._current_fetch_id != fetch_id:
                     return
@@ -191,7 +196,7 @@ class LyricsProvider:
                 plain_text = p2
 
         # --- Tier 3: /api/search fallback if still no synced lyrics ---
-        if not synced_text:
+        if not synced_text and time.monotonic() >= LyricsProvider._lrclib_backoff_until:
             with self._lock:
                 if self._current_fetch_id != fetch_id:
                     return
@@ -201,6 +206,17 @@ class LyricsProvider:
                 plain_text = p3 or plain_text
             elif p3 and not plain_text:
                 plain_text = p3
+
+        # --- Tier 4: lyrics.ovh plain-lyrics fallback when LRCLIB is unreachable or has no match ---
+        if not synced_text and not plain_text:
+            with self._lock:
+                if self._current_fetch_id != fetch_id:
+                    return
+            p4 = self._try_lyrics_ovh(clean_title, clean_artist)
+            if not p4 and (clean_title != title or clean_artist != artist):
+                p4 = self._try_lyrics_ovh(title, artist)
+            if p4:
+                plain_text = p4
 
         # Parse synchronized lines
         lines = self._parse_lrc(synced_text) if synced_text else []
@@ -302,8 +318,24 @@ class LyricsProvider:
         first_plain = next((it.get("plainLyrics") for it in data if isinstance(it, dict) and it.get("plainLyrics")), None)
         return (None, first_plain)
 
+    @classmethod
+    def _try_lyrics_ovh(cls, title: str, artist: str) -> Optional[str]:
+        """Fallback to lyrics.ovh API for plain lyrics when LRCLIB is unreachable or empty."""
+        if not title or not artist or artist.strip().lower() in GENERIC_ARTIST_NAMES:
+            return None
+        url = (
+            f"https://api.lyrics.ovh/v1/"
+            f"{urllib.parse.quote(artist.strip())}/{urllib.parse.quote(title.strip())}"
+        )
+        data = cls._http_get_json(url, timeout=5.0)
+        if isinstance(data, dict):
+            raw = data.get("lyrics")
+            if isinstance(raw, str) and raw.strip():
+                return raw.strip()
+        return None
+
     @staticmethod
-    def _http_get_json(url: str, timeout: float = 3.5) -> Optional[dict | list]:
+    def _http_get_json(url: str, timeout: float = 5.0) -> Optional[dict | list]:
         """Execute HTTP GET request and return parsed JSON or None on failure."""
         try:
             req = urllib.request.Request(
@@ -317,7 +349,9 @@ class LyricsProvider:
         except urllib.error.HTTPError as he:
             logger.debug("LRCLIB HTTP %d for %s", he.code, url)
         except Exception as e:
-            logger.debug("LRCLIB request error for %s: %s", url, e)
+            logger.debug("Lyrics request error for %s: %s", url, e)
+            if "lrclib.net" in url:
+                LyricsProvider._lrclib_backoff_until = time.monotonic() + 60.0
         return None
 
     @staticmethod
@@ -372,6 +406,50 @@ class LyricsProvider:
         """Return copy of the full synchronized lyrics timeline for multi-line views."""
         with self._lock:
             return list(self._cached_lines)
+
+    def get_display_lines(self, duration_ms: int = 0) -> List[LyricsLine]:
+        """Return synced LRC lines if available, else evenly-paced lines from plain lyrics."""
+        with self._lock:
+            if self._cached_lines:
+                return list(self._cached_lines)
+            plain = self._plain_lyrics
+
+        if not plain:
+            return []
+
+        raw_lines = [ln.strip() for ln in plain.splitlines() if ln.strip()]
+        if not raw_lines:
+            return []
+
+        count = len(raw_lines)
+        if duration_ms > 0:
+            # Spread plain lines across the middle ~90% of the track duration
+            start_ms = min(3000, duration_ms // 20)
+            span_ms = max(1000, duration_ms - start_ms * 2)
+            step_ms = span_ms / max(1, count)
+        else:
+            start_ms = 0
+            step_ms = 3500.0
+
+        return [LyricsLine(int(start_ms + idx * step_ms), text) for idx, text in enumerate(raw_lines)]
+
+    def get_current_display_lyric(self, position_ms: int, duration_ms: int = 0) -> Optional[str]:
+        """Return active synced lyric line, or estimated plain-lyrics line when only plain text exists."""
+        synced = self.get_current_lyric(position_ms)
+        if synced is not None:
+            return synced
+
+        lines = self.get_display_lines(duration_ms)
+        if not lines:
+            return None
+
+        active_text = lines[0].text
+        for line in lines:
+            if line.time_ms <= position_ms:
+                active_text = line.text
+            else:
+                break
+        return active_text
 
     def get_current_line_index(self, position_ms: int) -> int:
         """Return 0-based index of the currently active lyric line, or -1 if before first line."""

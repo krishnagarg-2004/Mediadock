@@ -148,6 +148,25 @@ class TestLyricsProvider(unittest.TestCase):
         self.assertIsNone(provider._cached_track_key)
         callback.assert_not_called()
 
+    def test_lyrics_ovh_fallback_and_display_lines(self):
+        provider = LyricsProvider()
+
+        def fake_http_get(url, timeout=3.5):
+            if "lyrics.ovh" in url:
+                return {"lyrics": "Line one\nLine two\nLine three"}
+            return None
+
+        with patch.object(LyricsProvider, "_http_get_json", side_effect=fake_http_get):
+            provider._current_fetch_id = 1
+            provider._worker_fetch(1, "artist - song", "Song", "Artist", 90000)
+
+        self.assertFalse(provider.has_synced_lyrics())
+        self.assertEqual(provider.get_plain_lyrics(), "Line one\nLine two\nLine three")
+        lines = provider.get_display_lines(90000)
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(lines[0].text, "Line one")
+        self.assertEqual(provider.get_current_display_lyric(0, 90000), "Line one")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -343,18 +343,15 @@ class MainWindow(FramelessWindow):
                 self._collapse_timer.stop()
 
             # Ensure lyrics label is correctly staged for expanded card
-            cur_title = str(self.title_label.text() or "").strip()
+            cur_title = str(self.title_label.full_text() if hasattr(self.title_label, "full_text") else self.title_label.text() or "").strip()
             has_active_track = bool(cur_title and cur_title not in ("MediaDock", "No Media Playing"))
             if self._settings_manager.get_lyrics_enabled() and has_active_track:
-                if self._lyrics_provider.has_synced_lyrics():
-                    elapsed_ms = int((time.monotonic() - self._last_position_update_time) * 1000) if self._current_status == PlaybackStatus.PLAYING else 0
-                    cur_pos = max(0, self._last_position_ms + elapsed_ms)
-                    if self._duration_ms > 0:
-                        cur_pos = min(self._duration_ms, cur_pos)
-                    lyric = self._lyrics_provider.get_current_lyric(cur_pos)
-                    self.lyrics_label.setText(f"♪ {lyric}" if lyric else "♪  ♫  ♪")
-                else:
-                    self.lyrics_label.setText("♪  ♫  ♪")
+                elapsed_ms = int((time.monotonic() - self._last_position_update_time) * 1000) if self._current_status == PlaybackStatus.PLAYING else 0
+                cur_pos = max(0, self._last_position_ms + elapsed_ms)
+                if self._duration_ms > 0:
+                    cur_pos = min(self._duration_ms, cur_pos)
+                lyric = self._lyrics_provider.get_current_display_lyric(cur_pos, self._duration_ms)
+                self.lyrics_label.setText(f"♪ {lyric}" if lyric else "♪  ♫  ♪")
                 self.lyrics_label.show()
             else:
                 self.lyrics_label.hide()
@@ -709,8 +706,8 @@ class MainWindow(FramelessWindow):
         if self._lyrics_drawer.isVisible():
             self._lyrics_drawer.hide_drawer()
         else:
-            lines = self._lyrics_provider.get_synced_lines()
-            track_title = self.title_label.text() if hasattr(self, "title_label") else ""
+            lines = self._lyrics_provider.get_display_lines(self._duration_ms)
+            track_title = self.title_label.full_text() if hasattr(self.title_label, "full_text") else (self.title_label.text() if hasattr(self, "title_label") else "")
             self._lyrics_drawer.set_lyrics(lines, track_title)
             self._lyrics_drawer.set_accent_color(self._current_accent)
             self._lyrics_drawer.set_active_position(self._current_position_ms)
@@ -876,8 +873,8 @@ class MainWindow(FramelessWindow):
         # 2. Expanded Card Container Widget (Oval Capsule Layout)
         self._expanded_widget = QWidget(self)
         expanded_layout = QVBoxLayout(self._expanded_widget)
-        expanded_layout.setContentsMargins(18, 12, 18, 12)
-        expanded_layout.setSpacing(6)
+        expanded_layout.setContentsMargins(18, 10, 18, 10)
+        expanded_layout.setSpacing(4)
 
         # Frosted Inner Glass Media Tile (fixed height so controls never overflow downward)
         self._media_tile_frame = QFrame(self._expanded_widget)
@@ -966,7 +963,7 @@ class MainWindow(FramelessWindow):
         self.lyrics_label.setFont(lyrics_font)
         self.lyrics_label.setWordWrap(True)
         self.lyrics_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.lyrics_label.setFixedHeight(32)
+        self.lyrics_label.setFixedHeight(28)
         self.lyrics_label.setCursor(Qt.CursorShape.PointingHandCursor)
         self.lyrics_label.setToolTip("Click to view full synchronized lyrics drawer")
         self.lyrics_label.mousePressEvent = lambda e: self._toggle_lyrics_drawer() if e.button() == Qt.MouseButton.LeftButton else None
@@ -1364,11 +1361,12 @@ class MainWindow(FramelessWindow):
         self._last_position_update_time = time.monotonic()
         self._is_seeking = False
 
-        if self._settings_manager.get_lyrics_enabled() and self._lyrics_provider.has_synced_lyrics():
-            lyric = self._lyrics_provider.get_current_lyric(target_ms)
-            self.lyrics_label.setText(f"♪ {lyric}" if lyric else "♪  ♫  ♪")
-            if self._state == DynamicIslandState.EXPANDED:
-                self.lyrics_label.show()
+        if self._settings_manager.get_lyrics_enabled():
+            lyric = self._lyrics_provider.get_current_display_lyric(target_ms, self._duration_ms)
+            if lyric:
+                self.lyrics_label.setText(f"♪ {lyric}")
+                if self._state == DynamicIslandState.EXPANDED:
+                    self.lyrics_label.show()
 
     # --- UI Position Interpolation Tick ---
 
@@ -1389,14 +1387,11 @@ class MainWindow(FramelessWindow):
 
         # Update synchronized lyrics preview line in dedicated full-width strip
         was_hidden = self.lyrics_label.isHidden()
-        cur_title = str(self.title_label.text() or "").strip()
+        cur_title = str(self.title_label.full_text() if hasattr(self.title_label, "full_text") else self.title_label.text() or "").strip()
         has_active_track = bool(cur_title and cur_title not in ("MediaDock", "No Media Playing"))
         if self._settings_manager.get_lyrics_enabled() and has_active_track:
-            if self._lyrics_provider.has_synced_lyrics():
-                lyric = self._lyrics_provider.get_current_lyric(current_pos_ms)
-                self.lyrics_label.setText(f"♪ {lyric}" if lyric else "♪  ♫  ♪")
-            else:
-                self.lyrics_label.setText("♪  ♫  ♪")
+            lyric = self._lyrics_provider.get_current_display_lyric(current_pos_ms, self._duration_ms)
+            self.lyrics_label.setText(f"♪ {lyric}" if lyric else "♪  ♫  ♪")
             if self._state == DynamicIslandState.EXPANDED:
                 self.lyrics_label.show()
             else:
@@ -1416,8 +1411,8 @@ class MainWindow(FramelessWindow):
             self._sync_expanded_geometry()
             return
 
-        cur_title = str(self.title_label.text() or "").strip()
-        cur_artist = str(self.artist_label.text() or "").strip()
+        cur_title = str(self.title_label.full_text() if hasattr(self.title_label, "full_text") else self.title_label.text() or "").strip()
+        cur_artist = str(self.artist_label.full_text() if hasattr(self.artist_label, "full_text") else self.artist_label.text() or "").strip()
         cur_track_key = f"{cur_artist.lower()} - {cur_title.lower()}"
 
         if track_key != cur_track_key and track_key != f"{self._last_lyric_track_sig[1].lower()} - {self._last_lyric_track_sig[0].lower()}":
@@ -1425,12 +1420,12 @@ class MainWindow(FramelessWindow):
 
         was_hidden = self.lyrics_label.isHidden()
         has_active_track = bool(cur_title and cur_title not in ("MediaDock", "No Media Playing"))
-        if has_lyrics:
-            elapsed_ms = int((time.monotonic() - self._last_position_update_time) * 1000) if self._current_status == PlaybackStatus.PLAYING else 0
-            current_pos_ms = max(0, self._last_position_ms + elapsed_ms)
-            if self._duration_ms > 0:
-                current_pos_ms = min(self._duration_ms, current_pos_ms)
-            lyric = self._lyrics_provider.get_current_lyric(current_pos_ms)
+        elapsed_ms = int((time.monotonic() - self._last_position_update_time) * 1000) if self._current_status == PlaybackStatus.PLAYING else 0
+        current_pos_ms = max(0, self._last_position_ms + elapsed_ms)
+        if self._duration_ms > 0:
+            current_pos_ms = min(self._duration_ms, current_pos_ms)
+        lyric = self._lyrics_provider.get_current_display_lyric(current_pos_ms, self._duration_ms)
+        if has_lyrics or lyric:
             self.lyrics_label.setText(f"♪ {lyric}" if lyric else "♪  ♫  ♪")
             if self._state == DynamicIslandState.EXPANDED:
                 self.lyrics_label.show()
@@ -1445,9 +1440,9 @@ class MainWindow(FramelessWindow):
             self._sync_expanded_geometry()
 
         if hasattr(self, "_lyrics_drawer") and self._lyrics_drawer and self._lyrics_drawer.isVisible():
-            lines = self._lyrics_provider.get_synced_lines()
+            lines = self._lyrics_provider.get_display_lines(self._duration_ms)
             self._lyrics_drawer.set_lyrics(lines, cur_title)
-            if has_lyrics:
+            if lines:
                 self._lyrics_drawer.set_active_position(current_pos_ms)
 
     # --- Qt Signal Slots ---

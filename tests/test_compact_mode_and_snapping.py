@@ -119,10 +119,10 @@ class TestCompactModeAndEdgeSnapping(unittest.TestCase):
 
     def test_switch_full_to_compact_dimensions_and_visibility(self) -> None:
         """Verify set_compact_mode(True) maps to COLLAPSED geometry (180x40 px)."""
-        from src.ui.main_window import COLLAPSED_SIZE, EXPANDED_SIZE, LYRICS_BAR_EXTRA_HEIGHT
+        from src.ui.main_window import COLLAPSED_SIZE, EXPANDED_SIZE
         self.window.set_state(self.window.island_state.EXPANDED, animate=False)
         self.assertEqual(self.window.width(), EXPANDED_SIZE[0])
-        self.assertEqual(self.window.height(), EXPANDED_SIZE[1] + LYRICS_BAR_EXTRA_HEIGHT)
+        self.assertEqual(self.window.height(), EXPANDED_SIZE[1])
 
         self.window.set_compact_mode(True)
         if self.window._geom_anim.state() == self.window._geom_anim.State.Running:
@@ -133,7 +133,7 @@ class TestCompactModeAndEdgeSnapping(unittest.TestCase):
 
     def test_switch_compact_to_full_restores_dimensions_and_widgets(self) -> None:
         """Verify switching Compact -> Full restores EXPANDED geometry (360x160 px)."""
-        from src.ui.main_window import EXPANDED_SIZE, LYRICS_BAR_EXTRA_HEIGHT
+        from src.ui.main_window import EXPANDED_SIZE
         self.window.set_compact_mode(True)
         self.window.set_compact_mode(False)
         if self.window._geom_anim.state() == self.window._geom_anim.State.Running:
@@ -141,7 +141,7 @@ class TestCompactModeAndEdgeSnapping(unittest.TestCase):
 
         self.assertFalse(self.window.is_compact_mode)
         self.assertEqual(self.window.width(), EXPANDED_SIZE[0])
-        self.assertEqual(self.window.height(), EXPANDED_SIZE[1] + LYRICS_BAR_EXTRA_HEIGHT)
+        self.assertEqual(self.window.height(), EXPANDED_SIZE[1])
 
     def test_long_title_elision_in_compact_mode(self) -> None:
         """Verify long track titles are elided cleanly in compact mode without crash."""
